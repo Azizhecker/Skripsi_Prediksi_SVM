@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Prediksi Kelulusan - Teknik Informatika Unimal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Animasi transisi yang mulus */
+        .transition-sidebar { transition: all 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-100 flex font-sans overflow-x-hidden">
+
+    <div id="sidebar" class="w-64 bg-indigo-900 text-white min-h-screen shadow-lg fixed z-20 transition-sidebar">
+        <div class="p-6 text-center border-b border-indigo-800">
+            <h1 class="text-xl font-bold tracking-wider">PREDIKSI LULUS</h1>
+            <p class="text-xs text-indigo-300 mt-1">Teknik Informatika Unimal</p>
+        </div>
+        <nav class="mt-6">
+            <a href="/" class="flex items-center px-6 py-3 text-gray-200 hover:bg-indigo-800 transition">
+                <i class="fas fa-tachometer-alt w-6"></i>
+                <span>Dashboard Utama</span>
+            </a>
+            <a href="/prediksi" class="flex items-center px-6 py-3 text-gray-200 hover:bg-indigo-800 transition">
+                <i class="fas fa-brain w-6"></i>
+                <span>Simulasi Prediksi</span>
+            </a>
+            <a href="/data" class="flex items-center px-6 py-3 text-gray-200 hover:bg-indigo-800 transition">
+                <i class="fas fa-database w-6"></i>
+                <span>Data Mahasiswa</span>
+            </a>
+            <a href="/evaluasi" class="flex items-center px-6 py-3 text-gray-200 hover:bg-indigo-800 transition">
+                <i class="fas fa-chart-line w-6"></i>
+                <span>Evaluasi Model</span>
+            </a>
+        </nav>
+    </div>
+
+    <div id="main-content" class="ml-64 w-full min-h-screen transition-sidebar">
+        <header class="bg-white shadow p-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <button id="toggle-btn" class="text-gray-700 hover:text-indigo-600 focus:outline-none mr-4 text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2 class="text-xl font-semibold text-gray-800">
+                    {% block title %}Halaman{% endblock %}
+                </h2>
+            </div>
+            <div class="text-sm text-gray-500 font-medium">Admin Prodi</div>
+        </header>
+
+        <main class="p-6">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        const btn = document.getElementById('toggle-btn');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+
+        btn.addEventListener('click', () => {
+            // Menggeser sidebar keluar layar ke kiri
+            sidebar.classList.toggle('-translate-x-full');
+            // Menghilangkan margin kiri pada konten utama
+            mainContent.classList.toggle('ml-64');
+            mainContent.classList.toggle('ml-0');
+        });
+    </script>
+</body>
+</html>
