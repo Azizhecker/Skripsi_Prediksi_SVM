@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Cara Kerja Sistem{% endblock %}
+
+{% block content %}
+<div class="bg-white p-8 rounded-lg shadow-md border-t-4 border-indigo-600">
+    <h3 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4">Alur Prediksi Klasifikasi SVM & PSO</h3>
+    
+    <div class="space-y-6 text-gray-700">
+        
+        <div class="flex items-start">
+            <div class="bg-indigo-600 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold mr-4 shrink-0">1</div>
+            <div class="w-full">
+                <h4 class="text-lg font-bold text-gray-800">Pengumpulan & Penggabungan Data (Dataset)</h4>
+                <p class="mb-3">Sistem mengambil data akademik (Data Kampus) dan data kuesioner mahasiswa Teknik Informatika Unimal angkatan 2018-2021.</p>
+                
+                <div class="bg-indigo-50 p-4 rounded-lg border-l-4 border-indigo-400 text-sm text-gray-700 shadow-sm">
+                    <p class="font-bold text-indigo-900 mb-2"><i class="fas fa-link mr-1"></i> Proses Integrasi Data (Inner Join):</p>
+                    <ul class="list-disc list-inside space-y-2 ml-1">
+                        <li><strong>Pembersihan Kunci (NIM):</strong> Sistem secara otomatis membersihkan format Nomor Induk Mahasiswa (seperti spasi berlebih atau angka desimal <code>.0</code>) agar seragam.</li>
+                        <li><strong>Pencocokan:</strong> Algoritma Python menggunakan NIM sebagai "jembatan utama" (<em>Primary Key</em>) untuk menautkan identitas di Data Kampus dengan jawaban di Kuesioner.</li>
+                        <li><strong>Penyaringan Ketat (Inner Join):</strong> Sistem <u>hanya</u> menggabungkan dan menyimpan data mahasiswa yang terdaftar di Data Kampus <strong>DAN</strong> mengisi Kuesioner secara valid. Jika data hanya ada di salah satu file, sistem akan otomatis membuangnya (<em>Data Cleaning</em>).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-start">
+            <div class="bg-indigo-600 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold mr-4 shrink-0">2</div>
+            <div>
+                <h4 class="text-lg font-bold text-gray-800">Optimasi menggunakan PSO</h4>
+                <p>Algoritma <em>Particle Swarm Optimization</em> (PSO) bekerja di belakang layar untuk mencari nilai parameter terbaik ($C$ dan $\gamma$) guna meningkatkan keakuratan mesin dalam belajar.</p>
+            </div>
+        </div>
+
+        <div class="flex items-start">
+            <div class="bg-indigo-600 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold mr-4 shrink-0">3</div>
+            <div>
+                <h4 class="text-lg font-bold text-gray-800">Klasifikasi dengan SVM</h4>
+                <p>Model <em>Support Vector Machine</em> (SVM) RBF yang telah dioptimasi memisahkan pola mahasiswa ke dalam dua kelas: <strong>Lulus Tepat Waktu</strong> atau <strong>Tidak Tepat Waktu</strong>.</p>
+            </div>
+        </div>
+
+        <div class="flex items-start">
+            <div class="bg-indigo-600 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold mr-4 shrink-0">4</div>
+            <div>
+                <h4 class="text-lg font-bold text-gray-800">Prediksi Data Baru</h4>
+                <p>Pengguna menginput data mahasiswa baru ke dalam form simulasi. Sistem akan merespons secara <em>real-time</em> status prediksi kelulusan mahasiswa tersebut beserta rekomendasi tindak lanjutnya.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

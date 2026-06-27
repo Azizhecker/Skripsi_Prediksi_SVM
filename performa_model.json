@@ -1,1 +1,1 @@
-{"total_mahasiswa": 25, "akurasi": 80.0, "terlambat": 21, "confusion_matrix": [[4, 0], [1, 0]]}
+{"total_mahasiswa": 69, "akurasi": 64.29, "terlambat": 33, "confusion_matrix": [[5, 1], [4, 4]]}
