@@ -1,0 +1,157 @@
+{% extends 'base_user.html' %}
+
+{% block title %}Dashboard Publik - EWS Kelulusan TI{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Jumbotron Judul Halaman -->
+    <div class="bg-white rounded-xl p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 mb-1">Dashboard Analisis Prediksi Kelulusan</h1>
+            <p class="text-slate-500 text-sm">Sistem Pemantauan Data Latih dan Validasi Kinerja Kecerdasan Buatan (SVM + PSO).</p>
+        </div>
+        <div class="mt-4 md:mt-0 bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-xs font-bold border border-indigo-100 shadow-sm">
+            <i class="fas fa-globe mr-1.5"></i> Hak Akses: Pengguna Publik
+        </div>
+    </div>
+
+    <!-- TAMPILAN MATRIKS METRIK UTAMA -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
+            <div class="flex items-center justify-between mb-3 text-slate-400">
+                <span class="text-xs font-bold uppercase tracking-wider">Total Data Latih (Dataset)</span>
+                <i class="fas fa-database text-xl text-indigo-500"></i>
+            </div>
+            <h2 class="text-3xl font-black text-slate-900 font-mono">{{ performa.total_mahasiswa }} <span class="text-xs text-slate-400 font-sans font-normal">Mahasiswa</span></h2>
+            <div class="text-[11px] text-emerald-600 mt-2 font-medium bg-emerald-50 px-2 py-0.5 rounded w-max"><i class="fas fa-check-circle"></i> Sinkron Berkas Database</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
+            <div class="flex items-center justify-between mb-3 text-slate-400">
+                <span class="text-xs font-bold uppercase tracking-wider">Akurasi Model SVM + PSO</span>
+                <i class="fas fa-bullseye text-xl text-emerald-500"></i>
+            </div>
+            <h2 class="text-3xl font-black text-slate-900 font-mono">{{ performa.akurasi }} <span class="text-xs text-slate-400 font-sans font-normal">%</span></h2>
+            <div class="text-[11px] text-slate-500 mt-2 font-medium bg-slate-100 px-2 py-0.5 rounded w-max"><i class="fas fa-bolt"></i> Global Optimal Hyperparameter</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
+            <div class="flex items-center justify-between mb-3 text-slate-400">
+                <span class="text-xs font-bold uppercase tracking-wider">Prediksi Mhs Terlambat</span>
+                <i class="fas fa-user-clock text-xl text-rose-500"></i>
+            </div>
+            <h2 class="text-3xl font-black text-slate-900 font-mono">{{ performa.terlambat }} <span class="text-xs text-slate-400 font-sans font-normal">Mahasiswa</span></h2>
+            <div class="text-[11px] text-amber-600 mt-2 font-medium bg-amber-50 px-2 py-0.5 rounded w-max"><i class="fas fa-exclamation-triangle"></i> Terdeteksi Potensi Keterlambatan</div>
+        </div>
+    </div>
+
+    <!-- AREA WADAH KEDUA GRAFIK (KIRI & KANAN) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- VISUALISASI KIRI: GRAFIK DISTRIBUSI KELULUSAN (PIE CHART) -->
+        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-3 mb-4 text-center">
+                <i class="fas fa-chart-pie mr-2 text-indigo-500"></i>Distribusi Kelulusan (Dataset)
+            </h3>
+            <div class="w-full max-w-[280px] mx-auto aspect-square flex items-center justify-center">
+                <canvas id="chartKelulusan"></canvas>
+            </div>
+        </div>
+
+        <!-- VISUALISASI KANAN: GRAFIK EVALUASI MODEL (BAR CHART) -->
+        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide border-b border-slate-100 pb-3 mb-4 text-center">
+                <i class="fas fa-chart-bar mr-2 text-indigo-500"></i>Performa Matriks Prediksi AI
+            </h3>
+            <div class="relative flex-grow w-full min-h-[250px]">
+                <canvas id="chartPerforma"></canvas>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Script Chart.js untuk Menggambar Kedua Grafik -->
+<script>
+    // --- 1. SETUP PIE CHART (DISTRIBUSI KELULUSAN) ---
+    const ctxPie = document.getElementById('chartKelulusan').getContext('2d');
+    
+    // Konversi tag Jinja Flask menjadi angka integer
+    const totalData = parseInt('{{ performa.total_mahasiswa }}', 10);
+    const terlambat = parseInt('{{ performa.terlambat }}', 10);
+    const tepatWaktu = totalData - terlambat;
+
+    new Chart(ctxPie, {
+        type: 'pie',
+        data: {
+            labels: ['Tepat Waktu', 'Terlambat'],
+            datasets: [{
+                data: [tepatWaktu, terlambat],
+                backgroundColor: ['#4f46e5', '#f43f5e'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12, family: 'sans-serif' } } }
+            }
+        }
+    });
+
+    // --- 2. SETUP BAR CHART (EVALUASI CONFUSION MATRIX) ---
+    const ctxBar = document.getElementById('chartPerforma').getContext('2d');
+    
+    // Menarik data matriks evaluasi dari backend AI
+    const tp = parseInt('{{ performa.confusion_matrix[0][0] }}', 10);
+    const fp = parseInt('{{ performa.confusion_matrix[0][1] }}', 10);
+    const fn = parseInt('{{ performa.confusion_matrix[1][0] }}', 10);
+    const tn = parseInt('{{ performa.confusion_matrix[1][1] }}', 10);
+
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            // Label sumbu X
+            labels: ['Benar (Tepat)', 'Salah (FP)', 'Salah (FN)', 'Benar (Telat)'],
+            datasets: [{
+                label: 'Jumlah Mahasiswa',
+                data: [tp, fp, fn, tn],
+                backgroundColor: [
+                    '#4f46e5', // Biru Indigo untuk Prediksi Tepat Waktu Benar (TP)
+                    '#94a3b8', // Abu-abu untuk Prediksi Tepat Waktu Salah (FP)
+                    '#94a3b8', // Abu-abu untuk Prediksi Terlambat Salah (FN)
+                    '#10b981'  // Hijau Emerald untuk Prediksi Terlambat Benar (TN)
+                ],
+                borderRadius: 6,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.raw + ' Mahasiswa';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true, 
+                    grid: { color: '#f1f5f9', borderDash: [4, 4] } 
+                },
+                x: { 
+                    grid: { display: false },
+                    ticks: { font: { size: 11, weight: 'bold' } }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

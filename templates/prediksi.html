@@ -10,21 +10,20 @@
         
         <div class="bg-gray-50 p-4 rounded border border-gray-200 shadow-sm">
             <label class="block text-gray-700 font-semibold mb-2">IPK Terakhir</label>
-            <input type="number" step="0.01" name="ipk" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" required>
+            <input type="number" step="0.01" name="ipk" placeholder="Contoh: 3.65" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500" required>
         </div>
 
         <div class="bg-gray-50 p-4 rounded border border-gray-200 shadow-sm">
-            <label class="block text-gray-700 font-semibold mb-2">Penghasilan Orang Tua</label>
-            <select name="penghasilan" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                <option value="1">< Rp. 1.000.000</option>
-                <option value="2">Rp. 1.000.000 - Rp. 3.000.000</option>
-                <option value="3">> Rp. 3.000.000</option>
+            <label class="block text-gray-700 font-semibold mb-2">Kuliah Sambil Kerja / Magang?</label>
+            <select name="kerja" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500">
+                <option value="1">Ya</option>
+                <option value="0">Tidak</option>
             </select>
         </div>
 
         <div class="bg-gray-50 p-4 rounded border border-gray-200 shadow-sm">
             <label class="block text-gray-700 font-semibold mb-2">Aktif Organisasi?</label>
-            <select name="organisasi" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+            <select name="organisasi" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500">
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
             </select>
@@ -32,34 +31,34 @@
 
         <div class="bg-gray-50 p-4 rounded border border-gray-200 shadow-sm">
             <label class="block text-gray-700 font-semibold mb-2">Penerima Beasiswa?</label>
-            <select name="beasiswa" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+            <select name="beasiswa" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500">
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
             </select>
         </div>
 
         <div class="md:col-span-2 mt-4">
-            <h4 class="font-semibold text-gray-700 mb-2 border-b pb-2"><i class="fas fa-sliders-h mr-2"></i> Variabel Persepsi (Skala 1 - 5)</h4>
+            <h4 class="font-semibold text-gray-700 mb-2 border-b pb-2"><i class="fas fa-user-cog mr-2"></i> Variabel Kondisi Psikologis / Kuesioner</h4>
         </div>
 
         <div class="bg-indigo-50 p-4 rounded border border-indigo-100 shadow-sm">
-            <label class="block text-indigo-900 font-semibold mb-2">Rasa Malas saat Skripsi</label>
-            <div class="flex items-center space-x-4">
-                <input type="range" name="rasa_malas" min="1" max="5" value="3" class="w-full accent-indigo-600" oninput="this.nextElementSibling.innerText = this.value">
-                <output class="font-black text-xl text-indigo-700 bg-white px-3 py-1 rounded shadow">3</output>
-            </div>
+            <label class="block text-indigo-900 font-semibold mb-2">Ada Rasa Malas saat Mengerjakan Skripsi?</label>
+            <select name="rasa_malas" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500">
+                <option value="1">Ya</option>
+                <option value="0" selected>Tidak</option>
+            </select>
         </div>
 
         <div class="bg-indigo-50 p-4 rounded border border-indigo-100 shadow-sm">
-            <label class="block text-indigo-900 font-semibold mb-2">Kesulitan Mencari Topik</label>
-            <div class="flex items-center space-x-4">
-                <input type="range" name="kesulitan_topik" min="1" max="5" value="3" class="w-full accent-indigo-600" oninput="this.nextElementSibling.innerText = this.value">
-                <output class="font-black text-xl text-indigo-700 bg-white px-3 py-1 rounded shadow">3</output>
-            </div>
+            <label class="block text-indigo-900 font-semibold mb-2">Mengalami Kesulitan Mencari Topik / Judul?</label>
+            <select name="kesulitan_topik" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-indigo-500">
+                <option value="1">Ya</option>
+                <option value="0" selected>Tidak</option>
+            </select>
         </div>
 
         <div class="md:col-span-2 mt-4">
-            <button type="submit" class="w-full bg-indigo-600 text-white text-lg font-bold py-4 px-4 rounded shadow-lg hover:bg-indigo-700 hover:shadow-xl transition duration-300">
+            <button type="submit" class="w-full bg-indigo-600 text-white text-lg font-bold py-4 px-4 rounded shadow-lg hover:bg-indigo-700 transition duration-300">
                 <i class="fas fa-microchip mr-2"></i> Proses Prediksi AI
             </button>
         </div>
@@ -83,7 +82,7 @@
                 <p>Mahasiswa ini memiliki probabilitas yang sangat baik untuk menyelesaikan studi tepat waktu (≤ 4 Tahun). Berikut saran untuk mempertahankan performa:</p>
                 <ul class="list-disc list-inside mt-2 space-y-1 ml-2">
                     <li><strong>Pertahankan Fokus:</strong> Tetap konsisten dengan target pengerjaan skripsi yang sudah direncanakan.</li>
-                    <li><strong>Manajemen Waktu:</strong> Seimbangkan kegiatan ekstrakurikuler (organisasi/magang) agar tidak mengganggu jadwal bimbingan rutin.</li>
+                    <li><strong>Manajemen Waktu:</strong> Seimbangkan kegiatan ekstrakurikuler agar tidak mengganggu jadwal bimbingan rutin.</li>
                     <li><strong>Persiapan Pasca Kampus:</strong> Sembari menunggu jadwal sidang, mulailah menyusun portofolio atau mengambil sertifikasi keahlian IT.</li>
                 </ul>
             </div>
@@ -92,9 +91,8 @@
                 <p><strong>Peringatan Dini:</strong> Mahasiswa ini terdeteksi memiliki risiko keterlambatan kelulusan (> 4 Tahun). Program Studi disarankan untuk segera melakukan tindakan preventif berikut:</p>
                 <ul class="list-disc list-inside mt-2 space-y-2 ml-2">
                     <li><strong>Panggilan Konsultasi Akademik:</strong> Dosen Wali / Pembimbing Akademik (PA) disarankan untuk segera memanggil mahasiswa guna membahas kendala studi yang sedang dihadapi.</li>
-                    <li><strong>Evaluasi Prioritas:</strong> Mahasiswa perlu disarankan untuk mengurangi sementara intensitas kegiatan non-akademik (seperti organisasi atau kerja part-time) jika terbukti memecah fokus.</li>
+                    <li><strong>Evaluasi Prioritas:</strong> Mahasiswa perlu disarankan untuk mengurangi sementara intensitas kegiatan non-akademik jika terbukti memecah fokus.</li>
                     <li><strong>Pendampingan Skripsi:</strong> Jika kendala berada pada rasa malas atau kesulitan mencari topik, arahkan mahasiswa untuk bergabung dengan kelompok belajar atau berdiskusi dengan kakak tingkat.</li>
-                    <li><strong>Pantau Progress Bimbingan:</strong> Pastikan mahasiswa tidak menghindar dari dosen pembimbing skripsi karena alasan kesulitan teknis (coding program/mencari data).</li>
                 </ul>
             </div>
         {% endif %}

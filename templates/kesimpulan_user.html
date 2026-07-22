@@ -1,0 +1,19 @@
+{% extends 'base_user.html' %}
+
+{% block title %}Kesimpulan Penelitian - EWS TI{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+        <h2 class="text-2xl font-bold text-slate-900 mb-6 pb-4 border-b border-slate-100">
+            <i class="fas fa-file-alt text-indigo-600 mr-2"></i> Kesimpulan Penelitian
+        </h2>
+        
+        <!-- Class "prose" membuat styling teks menjadi elegan standar korporat -->
+        <div class="prose prose-slate prose-indigo max-w-none text-justify">
+            {{ konten | safe }}
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

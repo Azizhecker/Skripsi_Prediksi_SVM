@@ -1,0 +1,36 @@
+{% extends 'base_user.html' %}
+
+{% block title %}Evaluasi Akurasi - EWS Kelulusan{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900 mb-2"><i class="fas fa-chart-bar text-indigo-600 mr-2"></i> Evaluasi Model (SVM + PSO)</h2>
+        <p class="text-slate-500 text-sm border-b border-slate-100 pb-4 mb-6">Berikut adalah transparansi hasil pengujian klasifikasi data uji berdasarkan kecocokan tebakan mesin AI dibandingkan dengan data asli riwayat akademik kampus.</p>
+        
+        <div class="max-w-md mx-auto grid grid-cols-2 gap-4 text-center font-mono mt-4">
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <div class="text-2xl font-black text-indigo-600">{{ performa.confusion_matrix[0][0] }}</div>
+                <div class="text-[10px] text-slate-400 uppercase font-sans font-bold mt-1">True Positive (TP)</div>
+            </div>
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <div class="text-2xl font-black text-rose-600">{{ performa.confusion_matrix[0][1] }}</div>
+                <div class="text-[10px] text-slate-400 uppercase font-sans font-bold mt-1">False Positive (FP)</div>
+            </div>
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <div class="text-2xl font-black text-rose-600">{{ performa.confusion_matrix[1][0] }}</div>
+                <div class="text-[10px] text-slate-400 uppercase font-sans font-bold mt-1">False Negative (FN)</div>
+            </div>
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <div class="text-2xl font-black text-indigo-600">{{ performa.confusion_matrix[1][1] }}</div>
+                <div class="text-[10px] text-slate-400 uppercase font-sans font-bold mt-1">True Negative (TN)</div>
+            </div>
+        </div>
+
+        <div class="mt-8 bg-slate-50 rounded-lg p-5 border border-slate-200 text-xs text-justify leading-relaxed text-slate-600">
+            <h4 class="font-bold text-slate-900 mb-1.5"><i class="fas fa-info-circle text-indigo-500"></i> Catatan Pembahasan Ilmiah Bab 4</h4>
+            Nilai akurasi optimal sebesar <strong>{{ performa.akurasi }}%</strong> didapatkan setelah algoritma <i>Particle Swarm Optimization</i> (PSO) melakukan penelusuran parameter kombinasi C dan Gamma terbaik pada pemisahan ruang Kernel RBF <i>Support Vector Machine</i> (SVM) menggunakan total sampel latih aktif.
+        </div>
+    </div>
+</div>
+{% endblock %}

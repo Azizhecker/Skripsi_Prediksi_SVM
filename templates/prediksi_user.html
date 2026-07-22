@@ -1,0 +1,135 @@
+{% extends 'base_user.html' %}
+
+{% block title %}Simulasi Prediksi - EWS AI{% endblock %}
+
+{% block content %}
+<!-- Wadah diperlebar menjadi max-w-7xl agar cukup untuk 2 kolom -->
+<div class="max-w-7xl mx-auto">
+    
+    <!-- Menggunakan Flexbox: Form di kiri, Hasil di Kanan pada layar besar -->
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+        
+        <!-- ============================================== -->
+        <!-- KOLOM KIRI: FORMULIR INPUT PREDIKSI            -->
+        <!-- ============================================== -->
+        
+        <!-- Jika ada hasil prediksi, form mengambil 7/12 layar. Jika belum, form di tengah (8/12 layar) -->
+        <div class="w-full {% if hasil %}lg:w-7/12{% else %}lg:w-8/12 mx-auto{% endif %} bg-white p-8 rounded-xl border border-slate-200 shadow-sm transition-all duration-500">
+            <h2 class="text-xl font-bold text-slate-900 mb-2"><i class="fas fa-calculator text-indigo-600 mr-2"></i> Simulasi Prediksi Kelulusan</h2>
+            <p class="text-slate-500 text-sm border-b border-slate-100 pb-4 mb-6">Silakan isi variabel akademik dan indikator psikologis di bawah ini untuk menguji potensi waktu kelulusan mahasiswa pada mesin cerdas SVM.</p>
+            
+            <form method="POST" action="/prediksi" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Parameter IPK -->
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm transition hover:border-indigo-300">
+                    <label class="block text-slate-700 font-bold text-xs uppercase mb-2">Indeks Prestasi Kumulatif (IPK)</label>
+                    <input type="number" step="0.01" name="ipk" placeholder="Contoh: 3.65" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-mono text-sm bg-white" required>
+                </div>
+
+                <!-- Parameter Kerja -->
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm transition hover:border-indigo-300">
+                    <label class="block text-slate-700 font-bold text-xs uppercase mb-2">Sambil Kerja / Magang?</label>
+                    <select name="kerja" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="1">Ya (Bekerja)</option>
+                        <option value="0" selected>Tidak (Fokus Kuliah)</option>
+                    </select>
+                </div>
+
+                <!-- Parameter Organisasi -->
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm transition hover:border-indigo-300">
+                    <label class="block text-slate-700 font-bold text-xs uppercase mb-2">Aktif Organisasi?</label>
+                    <select name="organisasi" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="1">Ya</option>
+                        <option value="0" selected>Tidak</option>
+                    </select>
+                </div>
+
+                <!-- Parameter Beasiswa -->
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm transition hover:border-indigo-300">
+                    <label class="block text-slate-700 font-bold text-xs uppercase mb-2">Penerima Beasiswa?</label>
+                    <select name="beasiswa" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="1">Ya</option>
+                        <option value="0" selected>Tidak</option>
+                    </select>
+                </div>
+
+                <div class="sm:col-span-2 mt-2">
+                    <h4 class="font-bold text-slate-700 text-sm mb-2 border-b border-slate-200 pb-2"><i class="fas fa-user-cog mr-2 text-indigo-500"></i> Variabel Psikologis / Kuesioner</h4>
+                </div>
+
+                <!-- Kuesioner Psikologis: Malas -->
+                <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100 shadow-sm transition hover:border-indigo-300">
+                    <label class="block text-indigo-950 font-bold text-xs uppercase mb-2">Rasa Malas Mengerjakan Skripsi?</label>
+                    <select name="rasa_malas" class="w-full p-2.5 border border-indigo-200 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="1">Ya</option>
+                        <option value="0" selected>Tidak</option>
+                    </select>
+                </div>
+
+                <!-- Kuesioner Psikologis: Topik -->
+                <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100 shadow-sm transition hover:border-indigo-300">
+                    <label class="block text-indigo-950 font-bold text-xs uppercase mb-2">Kesulitan Mencari Judul?</label>
+                    <select name="kesulitan_topik" class="w-full p-2.5 border border-indigo-200 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="1">Ya</option>
+                        <option value="0" selected>Tidak</option>
+                    </select>
+                </div>
+
+                <!-- Tombol Submit Form -->
+                <div class="sm:col-span-2 mt-4">
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-lg shadow-lg transition text-base flex items-center justify-center space-x-2">
+                        <i class="fas fa-microchip"></i>
+                        <span>Jalankan Prediksi AI</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- KOLOM KANAN: HASIL OUTPUT SIMULASI PREDIKSI    -->
+        <!-- ============================================== -->
+        
+        {% if hasil %}
+        <!-- Kolom kanan mengambil sisa ruang 5/12. Class "sticky top-24" menjaganya tetap menempel saat di-scroll -->
+        <div class="w-full lg:w-5/12 bg-white p-6 rounded-xl border border-slate-200 shadow-sm sticky top-24">
+            
+            <!-- Box Hasil Utama -->
+            <div class="p-5 rounded-lg border-l-4 shadow-sm {% if hasil == 'Tepat Waktu' %}bg-emerald-50 border-emerald-500{% else %}bg-rose-50 border-rose-500{% endif %}">
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Hasil Klasifikasi SVM + PSO:</h3>
+                <p class="text-3xl font-black mt-1 flex items-center {% if hasil == 'Tepat Waktu' %}text-emerald-700{% else %}text-rose-700{% endif %}">
+                    <i class="fas {% if hasil == 'Tepat Waktu' %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %} mr-3"></i> {{ hasil }}
+                </p>
+            </div>
+
+            <!-- Box Saran/Rekomendasi -->
+            <div class="mt-6 p-6 rounded-lg bg-indigo-50/50 border border-indigo-100 shadow-sm">
+                <h3 class="text-lg font-bold text-indigo-900 mb-3 border-b border-indigo-100 pb-2">
+                    <i class="fas fa-lightbulb text-amber-500 mr-2"></i> Rekomendasi 
+                </h3>
+                
+                {% if hasil == 'Tepat Waktu' %}
+                    <div class="text-indigo-900 space-y-3 text-sm leading-relaxed text-justify">
+                        <p>Mahasiswa ini memiliki probabilitas yang sangat baik untuk menyelesaikan studi tepat waktu (&le; 4 Tahun).</p>
+                        <ul class="list-disc list-inside mt-2 space-y-2 ml-1 text-xs">
+                            <li><strong>Pertahankan Fokus:</strong> Tetap konsisten dengan target pengerjaan skripsi.</li>
+                            <li><strong>Manajemen Waktu:</strong> Seimbangkan kegiatan ekstrakurikuler.</li>
+                            <li><strong>Persiapan:</strong> Mulailah menyusun portofolio / sertifikasi.</li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="text-indigo-900 space-y-3 text-sm leading-relaxed text-justify">
+                        <p><strong class="text-rose-600 uppercase tracking-wide text-[10px] bg-rose-100 px-2 py-1 rounded mr-1">Peringatan Dini</strong> Risiko keterlambatan kelulusan (&gt; 4 Tahun) terdeteksi. Disarankan tindakan preventif:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-2 ml-1 text-xs">
+                            <li><strong>Panggilan Konsultasi:</strong> PA disarankan memanggil mahasiswa yang bersangkutan.</li>
+                            <li><strong>Evaluasi Prioritas:</strong> Kurangi intensitas kegiatan non-akademik.</li>
+                            <li><strong>Pendampingan Skripsi:</strong> Diskusikan kebuntuan topik dengan teman atau senior.</li>
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

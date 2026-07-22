@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Internal Admin - EWS System{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans flex overflow-hidden h-screen">
+
+    <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between flex-shrink-0 z-40">
+        <div>
+            <div class="h-16 flex items-center px-6 border-b border-slate-800 space-x-3 bg-slate-900/50">
+                <div class="bg-amber-500 text-slate-950 p-2 rounded text-sm font-black shadow-inner">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-sm tracking-wide text-white">CONTROL PANEL</h2>
+                    <p class="text-[10px] text-amber-400 font-mono tracking-widest">PRODI TI UNIMAL</p>
+                </div>
+            </div>
+
+            <nav class="p-4 space-y-1.5 mt-4">
+                <a href="/admin/dashboard" class="flex items-center space-x-3 text-slate-300 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-lg text-sm font-medium transition duration-200">
+                    <i class="fas fa-chart-line text-amber-500 w-5"></i>
+                    <span>Dashboard AI</span>
+                </a>
+                <a href="/admin/kelola-data" class="flex items-center space-x-3 text-slate-300 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-lg text-sm font-medium transition duration-200">
+                    <i class="fas fa-file-excel text-amber-500 w-5"></i>
+                    <span>Kelola Dataset</span>
+                </a>
+                <a href="/admin/edit-konten" class="flex items-center space-x-3 text-slate-300 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-lg text-sm font-medium transition duration-200">
+                    <i class="fas fa-sliders-h text-amber-500 w-5"></i>
+                    <span>Kelola Narasi</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800 bg-slate-900/30">
+            <a href="/logout" class="w-full bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-900/60 py-2.5 px-4 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Keluar Ke Mode User</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="flex-grow flex flex-col overflow-y-auto h-full bg-slate-950">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="p-4 max-w-5xl mx-auto w-full mt-4">
+                    {% for category, message in messages %}
+                        <div class="p-4 rounded-xl border {% if category == 'success' %}bg-emerald-950/40 border-emerald-800 text-emerald-300{% else %}bg-red-950/40 border-red-800 text-red-300{% endif %} text-xs shadow-md">
+                            <i class="fas fa-info-circle mr-2"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <main class="p-8 max-w-6xl w-full mx-auto">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+</body>
+</html>

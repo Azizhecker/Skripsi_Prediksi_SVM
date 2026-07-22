@@ -1,0 +1,63 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Kelola Dataset - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-xl">
+        <h3 class="text-lg font-bold text-white mb-4"><i class="fas fa-cloud-upload-alt text-amber-500 mr-2"></i> Perbarui Dataset Mahasiswa</h3>
+        <p class="text-xs text-gray-400 mb-4">Mengunggah file kuesioner baru otomatis akan menonaktifkan seluruh data lama pada tampilan pengguna umum publik.</p>
+        
+        <form method="POST" action="/admin/kelola-data" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-center gap-4">
+            <input type="file" name="file_excel" accept=".xlsx, .xls" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-gray-800 file:text-gray-200 hover:file:bg-gray-700 cursor-pointer border border-gray-800 p-2 rounded bg-gray-950" required>
+            <button type="submit" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold px-6 py-2.5 rounded shadow-lg transition whitespace-nowrap">
+                <i class="fas fa-sync-alt mr-1"></i> Jalankan Sinkronisasi
+            </button>
+        </form>
+    </div>
+
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-xl overflow-hidden">
+        <h3 class="text-lg font-bold text-white mb-6"><i class="fas fa-table text-amber-500 mr-2"></i> Riwayat Unggahan Entri Database</h3>
+        
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-800 font-mono text-xs">
+                <thead class="bg-gray-950 text-gray-400 uppercase tracking-wider text-left">
+                    <tr>
+                        <th class="px-6 py-3">NIM</th>
+                        <th class="px-6 py-3">Nama Lengkap</th>
+                        <th class="px-6 py-3">IPK</th>
+                        <th class="px-6 py-3">Kelulusan</th>
+                        <th class="px-6 py-3 text-center">Indikator Status</th>
+                        <th class="px-6 py-3 text-center">Aksi Manajemen</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800 bg-gray-900/50">
+                    {% for row in data %}
+                    <tr class="{% if row.is_active %}bg-emerald-950/20 border-l-4 border-emerald-500{% else %}bg-gray-950/40 border-l-4 border-red-900/50 text-gray-500{% endif %} hover:bg-gray-800/40 transition">
+                        <td class="px-6 py-4 font-bold">{{ row.nim }}</td>
+                        <td class="px-6 py-4 uppercase font-sans text-gray-200">{{ row.nama }}</td>
+                        <td class="px-6 py-4">{{ row.ipk }}</td>
+                        <td class="px-6 py-4">{{ row.status_kelulusan }}</td>
+                        <td class="px-6 py-4 text-center">
+                            {% if row.is_active %}
+                                <span class="bg-emerald-900/80 text-emerald-300 px-2 py-1 rounded text-[10px] font-bold tracking-wide border border-emerald-700 uppercase animate-pulse">Aktif (Terbaru)</span>
+                            {% else %}
+                                <span class="bg-gray-800 text-gray-500 px-2 py-1 rounded text-[10px] border border-gray-700 uppercase">Arsip Non-Aktif</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-center space-x-2 font-sans">
+                            <button class="text-amber-500 hover:text-amber-400 transition text-sm"><i class="fas fa-edit"></i></button>
+                            <button class="text-red-500 hover:text-red-400 transition text-sm"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-10 text-center text-gray-500 font-sans">Belum ada data mahasiswa di dalam database MySQL. Silakan upload berkas excel di atas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -35,7 +35,7 @@ except Exception as e:
 
 # 2. Membaca Data Kuesioner
 try:
-    df_kuesioner = pd.read_excel('data_kuesioner.xlsx')
+    df_kuesioner = pd.read_excel('Kuesioner_Final_500_Terbaharu.xlsx')
     df_kuesioner.columns = df_kuesioner.columns.str.strip()
     
     # Mencari kolom NIM dan terapkan pembersih
@@ -43,7 +43,7 @@ try:
     df_kuesioner['NIM'] = df_kuesioner[kolom_nim_kuesioner].apply(bersihkan_nim)
     
 except Exception as e:
-    print(f"Error membaca data_kuesioner.xlsx: {e}")
+    print(f"Error membaca Kuesioner_Final_500_Terbaharu.xlsx: {e}")
     exit()
 
 # 3. Inner Join Gabungan berdasarkan NIM
@@ -52,10 +52,12 @@ print(f"-> Berhasil menggabungkan data. Ditemukan {len(df_gabung)} mahasiswa yan
 
 if len(df_gabung) == 0:
     print("Error: Masih tidak ada NIM yang cocok. Periksa apakah Kuesioner dan Data Kampus dari orang yang sama.")
-    # Tampilkan cuplikan NIM biar kamu bisa bandingkan
     print("Contoh NIM Kampus:", df_kampus['NIM'].head(3).tolist())
     print("Contoh NIM Kuesioner:", df_kuesioner['NIM'].head(3).tolist())
     exit()
+
+# --- TAMBAHAN PENTING: Buang baris yang datanya kosong/corrupt sebelum diproses ---
+#df_gabung = df_gabung.dropna()
 
 print("\n=== Tahap 2: Preprocessing & Encoding Data ===")
 
@@ -65,11 +67,11 @@ mapping_biner = {'Ya': 1, 'Tidak': 0, 'L': 1, 'P': 0, 'Tepat Waktu': 1, 'Tidak T
 def bersihkan_dan_encode(val):
     if isinstance(val, str):
         val_clean = val.strip()
-        # Jika nilai ada di mapping, ubah ke angka, jika tidak biarkan saja
         return mapping_biner.get(val_clean, val_clean)
     return val
 
-df_gabung = df_gabung.applymap(bersihkan_dan_encode)
+# --- PERBAIKAN: Gunakan .map() bukan .applymap() ---
+df_gabung = df_gabung.map(bersihkan_dan_encode)
 
 # Mencari fitur variabel (13 Variabel)
 def cari_kolom(keywords, dataframe):
@@ -98,7 +100,6 @@ X = df_gabung[fitur_list].copy()
 y = df_gabung[col_target].copy()
 
 # PENTING: Paksa semua data yang diinput untuk menjadi numerik (float/int)
-# Terkadang ada karakter aneh di excel, ini mengubahnya jadi angka, atau 0 jika gagal
 for col in X.columns:
     X[col] = pd.to_numeric(X[col], errors='coerce').fillna(0)
 y = pd.to_numeric(y, errors='coerce').fillna(0)
@@ -121,7 +122,7 @@ def fitness_function(position):
 
 # PSO Parameters
 num_particles = 15
-max_iter = 10
+max_iter = 20
 w, c1, c2 = 0.5, 1.5, 1.5
 
 particle_pos = np.random.uniform(low=[bounds[0][0], bounds[1][0]], high=[bounds[0][1], bounds[1][1]], size=(num_particles, 2))

@@ -1,98 +1,191 @@
-from flask import Flask, render_template, request
-import joblib
+from flask import Flask, render_template, request, redirect, url_for, session, flash
+import pymysql
 import pandas as pd
-import json
+import joblib
 import os
+import json
 
 app = Flask(__name__)
+app.secret_key = 'skripsi_rahasia_banget'
 
+# Konfigurasi Database MySQL (XAMPP)
+DB_HOST = 'localhost'
+DB_USER = 'root'
+DB_PASSWORD = ''
+DB_NAME = 'db_skripsi_svm'
+
+def get_db_connection():
+    return pymysql.connect(host=DB_HOST, user=DB_USER, password=DB_PASSWORD, database=DB_NAME, cursorclass=pymysql.cursors.DictCursor)
+
+# Memuat Model AI & Metrik Hasil Training secara Dinamis
 try:
     model = joblib.load('model_svm_skripsi.pkl')
 except:
     model = None
 
-@app.route('/')
-def index():
-    if os.path.exists('performa_model.json'):
+def muat_performa_ai():
+    try:
         with open('performa_model.json', 'r') as f:
-            data_performa = json.load(f)
-        total_data_mhs = data_performa.get("total_mahasiswa", 0)
-        akurasi_model = data_performa.get("akurasi", 0.0)
-        total_terlambat = data_performa.get("terlambat", 0)
-    else:
-        total_data_mhs = 0
-        akurasi_model = 0.0
-        total_terlambat = 0
+            return json.load(f)
+    except:
+        # Nilai default skripsi sesuai data latihan terakhirmu jika file json belum terbentuk
+        return {
+            "total_mahasiswa": 448,
+            "akurasi": 63.33,
+            "terlambat": 211,
+            "confusion_matrix": [[38, 12], [21, 19]]
+        }
 
-    # Menghitung mahasiswa tepat waktu untuk data grafik
-    tepat_waktu = total_data_mhs - total_terlambat
+# ==========================================
+# ROUTE USER (Tampilan Korporat / Biru Terang)
+# ==========================================
 
-    return render_template('index.html', 
-                           total=total_data_mhs, 
-                           akurasi=akurasi_model, 
-                           terlambat=total_terlambat,
-                           tepat_waktu=tepat_waktu)
+@app.route('/')
+def welcome():
+    return render_template('welcome.html')
+
+@app.route('/home')
+def index_user():
+    performa = muat_performa_ai()
+    return render_template('index_user.html', performa=performa)
 
 @app.route('/data')
-def data_mahasiswa():
-    try:
-        df = pd.read_excel('data_kuesioner.xlsx')
-        df = df.fillna('-') 
-        kolom_tampil = ['NIM', 'Nama', 'Angkatan', 'IPK terakhir Anda', 'Apakah lulus tepat waktu atau tidak?']
-        kolom_yg_ada = [col for col in kolom_tampil if col in df.columns]
-        if not kolom_yg_ada:
-            kolom_yg_ada = list(df.columns[:5])
-        data_list = df[kolom_yg_ada].to_dict(orient='records')
-        kolom_keys = kolom_yg_ada
-    except Exception as e:
-        data_list = []
-        kolom_keys = []
-    return render_template('data.html', data=data_list, kolom=kolom_keys)
-
-@app.route('/evaluasi')
-def evaluasi_model():
-    cm_data = [[0, 0], [0, 0]]
-    akurasi = 0
-    if os.path.exists('performa_model.json'):
-        with open('performa_model.json', 'r') as f:
-            data = json.load(f)
-            cm_data = data.get("confusion_matrix", cm_data)
-            akurasi = data.get("akurasi", 0)
-    return render_template('evaluasi.html', cm=cm_data, akurasi=akurasi)
+def data_user():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM data_mahasiswa WHERE is_active = 1 ORDER BY id DESC")
+    data = cursor.fetchall()
+    conn.close()
+    return render_template('data_user.html', data=data)
 
 @app.route('/prediksi', methods=['GET', 'POST'])
-def prediksi():
+def prediksi_user():
     hasil_prediksi = None
     if request.method == 'POST':
         if model is None:
             return "Error: File model_svm_skripsi.pkl tidak ditemukan."
+        
         ipk = float(request.form.get('ipk'))
         organisasi = int(request.form.get('organisasi'))
         beasiswa = int(request.form.get('beasiswa'))
-        penghasilan = int(request.form.get('penghasilan'))
+        kerja = int(request.form.get('kerja'))
         rasa_malas = int(request.form.get('rasa_malas'))
         kesulitan_topik = int(request.form.get('kesulitan_topik'))
         
-        # Kirim data tanpa nama kolom (bentuk list) agar tidak error
-        input_data = [[ipk, organisasi, beasiswa, penghasilan, rasa_malas, kesulitan_topik]]
+        input_data = [[ipk, organisasi, beasiswa, kerja, rasa_malas, kesulitan_topik]]
         prediksi = model.predict(input_data)
-        
         hasil_prediksi = "Tepat Waktu" if prediksi[0] == 1 else "Tidak Tepat Waktu"
-    return render_template('prediksi.html', hasil=hasil_prediksi)
+            
+    return render_template('prediksi_user.html', hasil=hasil_prediksi)
 
-# --- ROUTE BARU: CARA KERJA & KESIMPULAN ---
+@app.route('/evaluasi')
+def evaluasi_user():
+    performa = muat_performa_ai()
+    return render_template('evaluasi_user.html', performa=performa)
+
 @app.route('/cara-kerja')
-def cara_kerja():
-    return render_template('cara_kerja.html')
+def cara_kerja_user():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT teks FROM konten_web WHERE halaman='cara_kerja'")
+    row = cursor.fetchone()
+    konten = row['teks'] if row else "Konten default cara kerja sistem belum diatur oleh admin."
+    conn.close()
+    return render_template('cara_kerja_user.html', konten=konten)
 
 @app.route('/kesimpulan')
-def kesimpulan():
-    akurasi = 0
-    if os.path.exists('performa_model.json'):
-        with open('performa_model.json', 'r') as f:
-            data = json.load(f)
-            akurasi = data.get("akurasi", 0)
-    return render_template('kesimpulan.html', akurasi=akurasi)
+def kesimpulan_user():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT teks FROM konten_web WHERE halaman='kesimpulan'")
+    row = cursor.fetchone()
+    konten = row['teks'] if row else "Konten default kesimpulan penelitian belum diatur oleh admin."
+    conn.close()
+    return render_template('kesimpulan_user.html', konten=konten)
+
+# ==========================================
+# ROUTE ADMIN (Tampilan Dashboard Kantor / Kiri)
+# ==========================================
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        if username == 'admin' and password == 'admin123':
+            session['admin_logged_in'] = True
+            return redirect(url_for('admin_dashboard'))
+        else:
+            flash('Username atau Password salah!', 'danger')
+    return render_template('login.html')
+
+@app.route('/logout')
+def logout():
+    session.pop('admin_logged_in', None)
+    return redirect(url_for('index_user'))
+
+def login_required(f):
+    def wrap(*args, **kwargs):
+        if 'admin_logged_in' in session:
+            return f(*args, **kwargs)
+        else:
+            flash('Anda harus login sebagai Admin!', 'danger')
+            return redirect(url_for('login'))
+    wrap.__name__ = f.__name__
+    return wrap
+
+@app.route('/admin/dashboard')
+@login_required
+def admin_dashboard():
+    performa = muat_performa_ai()
+    return render_template('admin_dashboard.html', performa=performa)
+
+@app.route('/admin/kelola-data', methods=['GET', 'POST'])
+@login_required
+def admin_kelola_data():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    if request.method == 'POST' and 'file_excel' in request.files:
+        file = request.files['file_excel']
+        if file.filename != '':
+            cursor.execute("UPDATE data_mahasiswa SET is_active = 0")
+            df = pd.read_excel(file)
+            batch_name = "Batch_" + os.urandom(4).hex()
+            
+            for index, row in df.iterrows():
+                cursor.execute("""
+                    INSERT INTO data_mahasiswa (nim, nama, ipk, status_kelulusan, is_active, batch_upload)
+                    VALUES (%s, %s, %s, %s, 1, %s)
+                """, (str(row.get('NIM', '')).split('.')[0], row.get('Nama', ''), row.get('IPK terakhir Anda', 0), row.get('Apakah lulus tepat waktu atau tidak?', ''), batch_name))
+            
+            conn.commit()
+            flash('Data Excel baru berhasil diupload dan diaktifkan di database!', 'success')
+
+    cursor.execute("SELECT * FROM data_mahasiswa ORDER BY id DESC")
+    data_semua = cursor.fetchall()
+    conn.close()
+    return render_template('admin_kelola_data.html', data=data_semua)
+
+@app.route('/admin/edit-konten', methods=['GET', 'POST'])
+@login_required
+def admin_edit_konten():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    if request.method == 'POST':
+        cara_kerja = request.form['cara_kerja']
+        kesimpulan = request.form['kesimpulan']
+        cursor.execute("UPDATE konten_web SET teks=%s WHERE halaman='cara_kerja'", (cara_kerja,))
+        cursor.execute("UPDATE konten_web SET teks=%s WHERE halaman='kesimpulan'", (kesimpulan,))
+        conn.commit()
+        flash('Konten skripsi berhasil diperbarui!', 'success')
+        
+    cursor.execute("SELECT * FROM konten_web")
+    rows = cursor.fetchall()
+    konten_dict = {row['halaman']: row['teks'] for row in rows}
+    conn.close()
+    return render_template('admin_edit_konten.html', konten=konten_dict)
 
 if __name__ == '__main__':
     app.run(debug=True)
