@@ -157,6 +157,8 @@ pbest_fitness = np.array([fitness_function(p) for p in particle_pos])
 gbest_index = np.argmax(pbest_fitness)
 gbest_pos = np.copy(pbest_pos[gbest_index])
 gbest_fitness = pbest_fitness[gbest_index]
+# Menyimpan seluruh proses PSO
+riwayat_pso = []
 
 print("PSO sedang mencari parameter C terbaik (Kernel Linear), mohon tunggu...")
 for i in range(max_iter):
@@ -175,6 +177,16 @@ for i in range(max_iter):
             if current_fitness > gbest_fitness:
                 gbest_fitness = current_fitness
                 gbest_pos = np.copy(particle_pos[p])
+
+        riwayat_pso.append({
+        "Iterasi": i + 1,
+        "Partikel": p + 1,
+        "C": float(particle_pos[p][0]),
+        "Accuracy": float(current_fitness),
+        "Velocity": float(particle_vel[p][0]),
+        "pBest": float(pbest_fitness[p]),
+        "gBest": float(gbest_fitness)
+    })
                 
     print(f"Iterasi {i+1}/{max_iter} - Akurasi: {gbest_fitness * 100:.2f}% (C={gbest_pos[0]:.2f})")
 
@@ -200,6 +212,45 @@ with open('performa_model.json', 'w') as f:
 
 joblib.dump(model_final, 'model_svm_skripsi.pkl')
 print("\n=== PROSES SELESAI: Model AI 16 Variabel Tersimpan! ===")
+
+df_pso = pd.DataFrame(riwayat_pso)
+
+with pd.ExcelWriter("Hasil_Optimasi_PSO.xlsx") as writer:
+
+    df_pso.to_excel(
+        writer,
+        sheet_name="Proses_PSO",
+        index=False
+    )
+
+    pd.DataFrame({
+        "Parameter":[
+            "Kernel",
+            "Jumlah Partikel",
+            "Iterasi",
+            "w",
+            "c1",
+            "c2",
+            "C Terbaik",
+            "Accuracy Terbaik"
+        ],
+        "Nilai":[
+            "Linear",
+            num_particles,
+            max_iter,
+            w,
+            c1,
+            c2,
+            gbest_pos[0],
+            gbest_fitness
+        ]
+    }).to_excel(
+        writer,
+        sheet_name="Ringkasan",
+        index=False
+    )
+
+print("File Hasil_Optimasi_PSO.xlsx berhasil dibuat")
 
 # Menampilkan Bobot (W) untuk keperluan perhitungan manual di Word
 print("\n=== NILAI BOBOT (W) UNTUK BAB 4 ===")
