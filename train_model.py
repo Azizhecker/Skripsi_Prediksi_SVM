@@ -20,13 +20,15 @@ def bersihkan_nim(nim):
 # 1. Membaca Data Kampus dari 4 Sheet Spesifik
 sheets_tahun = ['2018', '2019', '2020', '2021']
 try:
+    # Ganti nama file di bawah ini jika data kampus Anda bernama lain 
+    # (misal: 'Mhssw TI-data kampus.xlsx')
     dict_kampus = pd.read_excel('data_kampus.xlsx', sheet_name=sheets_tahun)
     df_kampus = pd.concat(dict_kampus.values(), ignore_index=True)
     df_kampus.columns = df_kampus.columns.str.strip()
     
     # Terapkan pembersih NIM ke data kampus
     df_kampus['NIM'] = df_kampus['NIM'].apply(bersihkan_nim)
-    # Buang baris yang isinya 'nan' (akibat header kosong di Excel kampus)
+    # Buang baris yang isinya 'nan'
     df_kampus = df_kampus[df_kampus['NIM'] != 'nan']
     
 except Exception as e:
@@ -52,14 +54,9 @@ print(f"-> Berhasil menggabungkan data. Ditemukan {len(df_gabung)} mahasiswa yan
 
 if len(df_gabung) == 0:
     print("Error: Masih tidak ada NIM yang cocok. Periksa apakah Kuesioner dan Data Kampus dari orang yang sama.")
-    print("Contoh NIM Kampus:", df_kampus['NIM'].head(3).tolist())
-    print("Contoh NIM Kuesioner:", df_kuesioner['NIM'].head(3).tolist())
     exit()
 
-# --- TAMBAHAN PENTING: Buang baris yang datanya kosong/corrupt sebelum diproses ---
-#df_gabung = df_gabung.dropna()
-
-print("\n=== Tahap 2: Preprocessing & Encoding Data ===")
+print("\n=== Tahap 2: Preprocessing & Encoding Data (16 Variabel) ===")
 
 # Pemetaan kata ke angka
 mapping_biner = {'Ya': 1, 'Tidak': 0, 'L': 1, 'P': 0, 'Tepat Waktu': 1, 'Tidak Tepat Waktu': 0}
@@ -70,37 +67,60 @@ def bersihkan_dan_encode(val):
         return mapping_biner.get(val_clean, val_clean)
     return val
 
-# --- PERBAIKAN: Gunakan .map() bukan .applymap() ---
+# Menerapkan mapping ke seluruh dataframe
 df_gabung = df_gabung.map(bersihkan_dan_encode)
 
-# Mencari fitur variabel (13 Variabel)
+# Fungsi mencari kolom
 def cari_kolom(keywords, dataframe):
+    for col in dataframe.columns:
+        if all(kw.lower() in col.lower() for kw in keywords):
+            return col
+    # Jika gagal dengan 'all', coba dengan 'any' sebagai cadangan
     for col in dataframe.columns:
         if any(kw.lower() in col.lower() for kw in keywords):
             return col
     return None
 
-# Definisi pencarian kolom agar tidak error walaupun judul kolom beda dikit
-col_ipk = cari_kolom(['ipk'], df_gabung)
-col_org = cari_kolom(['organisasi'], df_gabung)
-col_bea = cari_kolom(['beasiswa'], df_gabung)
-col_kerja = cari_kolom(['kerja', 'magang'], df_gabung)
-col_malas = cari_kolom(['malas'], df_gabung)
-col_topik = cari_kolom(['topik', 'mencari'], df_gabung)
+# Kata kunci untuk mencari 16 VARIABEL secara otomatis
+keywords_16 = [
+    ['ipk'], ['organisasi'], ['beasiswa'], ['kp', 'kkn'],
+    ['kerja', 'magang'], ['cuti'], ['topik', 'mencari'], ['referensi'],
+    ['dosen', 'pembimbing'], ['mendapatkan data'], ['membuat program'], 
+    ['malas'], ['game'], ['aktif belajar'], ['kelas'], ['nongkrong']
+]
+
+# Kumpulkan 16 kolom fitur
+fitur_list = []
+for kw in keywords_16:
+    kolom_ditemukan = cari_kolom(kw, df_gabung)
+    if kolom_ditemukan:
+        fitur_list.append(kolom_ditemukan)
+    else:
+        print(f"Peringatan: Kolom dengan kata kunci {kw} tidak ditemukan!")
+
+# Kolom target
 col_target = cari_kolom(['lulus tepat', 'waktu'], df_gabung)
 
-fitur_list = [col_ipk, col_org, col_bea, col_kerja, col_malas, col_topik]
-if None in fitur_list or col_target is None:
-    print("Error: Beberapa kolom variabel tidak ditemukan di file kuesioner.")
-    print(f"Deteksi kolom: IPK={col_ipk}, Org={col_org}, Target={col_target}")
+if len(fitur_list) < 16 or col_target is None:
+    print(f"Error: Hanya mendeteksi {len(fitur_list)} dari 16 variabel.")
     exit()
+else:
+    print(f"-> Berhasil mendeteksi 16 variabel input.")
 
 # Ekstraksi Fitur (X) dan Target (y)
 X = df_gabung[fitur_list].copy()
 y = df_gabung[col_target].copy()
 
-# PENTING: Paksa semua data yang diinput untuk menjadi numerik (float/int)
+print("\n========== URUTAN FITUR MODEL ==========")
+
+for i, nama in enumerate(X.columns):
+    print(f"{i+1}. {nama}")
+
+print("========================================")
+
+# Paksa menjadi numerik
 for col in X.columns:
+
     X[col] = pd.to_numeric(X[col], errors='coerce').fillna(0)
 y = pd.to_numeric(y, errors='coerce').fillna(0)
 
@@ -109,14 +129,17 @@ y = y.values.astype(int)
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-print("\n=== Tahap 3: Optimasi Parameter SVM Menggunakan PSO ===")
+print("\n=== Tahap 3: Optimasi Parameter SVM (Linear) Menggunakan PSO ===")
 
-bounds = [(0.1, 100.0), (0.001, 10.0)]
+# Karena Kernel Linear, PSO hanya mencari nilai C (1 dimensi)
+bounds = [(0.1, 100.0)]
 
 def fitness_function(position):
-    c_val, gamma_val = position[0], position[1]
-    if c_val <= 0 or gamma_val <= 0: return 0
-    clf = SVC(C=c_val, gamma=gamma_val, kernel='rbf')
+    c_val = position[0]
+    if c_val <= 0: return 0
+    
+    # MENGGUNAKAN KERNEL LINEAR AGAR BISA DIHITUNG MANUAL DI BAB 4
+    clf = SVC(C=c_val, kernel='linear')
     clf.fit(X_train, y_train)
     return accuracy_score(y_test, clf.predict(X_test))
 
@@ -125,8 +148,9 @@ num_particles = 15
 max_iter = 20
 w, c1, c2 = 0.5, 1.5, 1.5
 
-particle_pos = np.random.uniform(low=[bounds[0][0], bounds[1][0]], high=[bounds[0][1], bounds[1][1]], size=(num_particles, 2))
-particle_vel = np.zeros((num_particles, 2))
+# Inisialisasi PSO 1 Dimensi
+particle_pos = np.random.uniform(low=bounds[0][0], high=bounds[0][1], size=(num_particles, 1))
+particle_vel = np.zeros((num_particles, 1))
 pbest_pos = np.copy(particle_pos)
 pbest_fitness = np.array([fitness_function(p) for p in particle_pos])
 
@@ -134,15 +158,15 @@ gbest_index = np.argmax(pbest_fitness)
 gbest_pos = np.copy(pbest_pos[gbest_index])
 gbest_fitness = pbest_fitness[gbest_index]
 
-print("PSO sedang mencari nilai terbaik, mohon tunggu...")
+print("PSO sedang mencari parameter C terbaik (Kernel Linear), mohon tunggu...")
 for i in range(max_iter):
     for p in range(num_particles):
-        r1, r2 = np.random.rand(2), np.random.rand(2)
+        r1, r2 = np.random.rand(1), np.random.rand(1)
         particle_vel[p] = w*particle_vel[p] + c1*r1*(pbest_pos[p] - particle_pos[p]) + c2*r2*(gbest_pos - particle_pos[p])
         particle_pos[p] = particle_pos[p] + particle_vel[p]
         
+        # Batasi posisi C
         particle_pos[p][0] = np.clip(particle_pos[p][0], bounds[0][0], bounds[0][1])
-        particle_pos[p][1] = np.clip(particle_pos[p][1], bounds[1][0], bounds[1][1])
         
         current_fitness = fitness_function(particle_pos[p])
         if current_fitness > pbest_fitness[p]:
@@ -152,9 +176,10 @@ for i in range(max_iter):
                 gbest_fitness = current_fitness
                 gbest_pos = np.copy(particle_pos[p])
                 
-    print(f"Iterasi {i+1}/{max_iter} - Akurasi: {gbest_fitness * 100:.2f}%")
+    print(f"Iterasi {i+1}/{max_iter} - Akurasi: {gbest_fitness * 100:.2f}% (C={gbest_pos[0]:.2f})")
 
-model_final = SVC(C=gbest_pos[0], gamma=gbest_pos[1], kernel='rbf')
+# Buat model final dengan nilai C terbaik dari PSO
+model_final = SVC(C=gbest_pos[0], kernel='linear')
 model_final.fit(X_train, y_train)
 
 y_pred = model_final.predict(X_test)
@@ -172,5 +197,12 @@ performa_data = {
 
 with open('performa_model.json', 'w') as f:
     json.dump(performa_data, f)
+
 joblib.dump(model_final, 'model_svm_skripsi.pkl')
-print("\n=== PROSES SELESAI: Model AI Tersimpan! ===")
+print("\n=== PROSES SELESAI: Model AI 16 Variabel Tersimpan! ===")
+
+# Menampilkan Bobot (W) untuk keperluan perhitungan manual di Word
+print("\n=== NILAI BOBOT (W) UNTUK BAB 4 ===")
+for i, bobot in enumerate(model_final.coef_[0]):
+    print(f"w{i+1} : {bobot:.4f}")
+print(f"Bias (b) : {model_final.intercept_[0]:.4f}")

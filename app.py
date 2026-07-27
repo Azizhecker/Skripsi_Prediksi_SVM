@@ -4,6 +4,7 @@ import pandas as pd
 import joblib
 import os
 import json
+import subprocess
 
 app = Flask(__name__)
 app.secret_key = 'skripsi_rahasia_banget'
@@ -33,7 +34,10 @@ def muat_performa_ai():
             "total_mahasiswa": 448,
             "akurasi": 63.33,
             "terlambat": 211,
-            "confusion_matrix": [[38, 12], [21, 19]]
+            "confusion_matrix": [
+            [38, 12],
+            [21, 19]
+        ]
         }
 
 # ==========================================
@@ -61,22 +65,67 @@ def data_user():
 @app.route('/prediksi', methods=['GET', 'POST'])
 def prediksi_user():
     hasil_prediksi = None
+
     if request.method == 'POST':
+
         if model is None:
-            return "Error: File model_svm_skripsi.pkl tidak ditemukan."
-        
-        ipk = float(request.form.get('ipk'))
-        organisasi = int(request.form.get('organisasi'))
-        beasiswa = int(request.form.get('beasiswa'))
-        kerja = int(request.form.get('kerja'))
-        rasa_malas = int(request.form.get('rasa_malas'))
-        kesulitan_topik = int(request.form.get('kesulitan_topik'))
-        
-        input_data = [[ipk, organisasi, beasiswa, kerja, rasa_malas, kesulitan_topik]]
+            return "Model AI tidak ditemukan."
+
+        # ===========================
+        # INPUT 16 VARIABEL
+        # ===========================
+
+        ipk = float(request.form['ipk'])
+        organisasi = int(request.form['organisasi'])
+        beasiswa = int(request.form['beasiswa'])
+        kp_kkn = int(request.form['kp_kkn'])
+        kerja = int(request.form['kerja'])
+        cuti = int(request.form['cuti'])
+        kesulitan_topik = int(request.form['kesulitan_topik'])
+        referensi = int(request.form['referensi'])
+        dosen = int(request.form['dosen'])
+        data = int(request.form['data'])
+        program = int(request.form['program'])
+        rasa_malas = int(request.form['rasa_malas'])
+        game = int(request.form['game'])
+        aktif_belajar = int(request.form['aktif_belajar'])
+        kelas = int(request.form['kelas'])
+        nongkrong = int(request.form['nongkrong'])
+
+        # ===========================
+        # SUSUN SESUAI URUTAN TRAINING
+        # ===========================
+
+        input_data = [[
+            ipk,
+            organisasi,
+            beasiswa,
+            kp_kkn,
+            kerja,
+            cuti,
+            kesulitan_topik,
+            referensi,
+            dosen,
+            data,
+            program,
+            rasa_malas,
+            game,
+            aktif_belajar,
+            kelas,
+            nongkrong
+        ]]
+
         prediksi = model.predict(input_data)
-        hasil_prediksi = "Tepat Waktu" if prediksi[0] == 1 else "Tidak Tepat Waktu"
-            
-    return render_template('prediksi_user.html', hasil=hasil_prediksi)
+
+        if prediksi[0] == 1:
+            hasil_prediksi = "Tepat Waktu"
+        else:
+            hasil_prediksi = "Tidak Tepat Waktu"
+
+    return render_template(
+        "prediksi_user.html",
+        hasil=hasil_prediksi
+    )
 
 @app.route('/evaluasi')
 def evaluasi_user():
@@ -147,20 +196,31 @@ def admin_kelola_data():
     cursor = conn.cursor()
 
     if request.method == 'POST' and 'file_excel' in request.files:
-        file = request.files['file_excel']
-        if file.filename != '':
+        file_kampus = request.files['file_kampus']
+        file_kuesioner = request.files['file_kuesioner']
+        if file_kampus.filename != '' and file_kuesioner.filename != '':
             cursor.execute("UPDATE data_mahasiswa SET is_active = 0")
-            df = pd.read_excel(file)
+            df_kampus = pd.read_excel(file_kampus)
+            df_kuesioner = pd.read_excel(file_kuesioner)
             batch_name = "Batch_" + os.urandom(4).hex()
             
-            for index, row in df.iterrows():
+            for index, row in df_kampus.iterrows():
                 cursor.execute("""
                     INSERT INTO data_mahasiswa (nim, nama, ipk, status_kelulusan, is_active, batch_upload)
                     VALUES (%s, %s, %s, %s, 1, %s)
                 """, (str(row.get('NIM', '')).split('.')[0], row.get('Nama', ''), row.get('IPK terakhir Anda', 0), row.get('Apakah lulus tepat waktu atau tidak?', ''), batch_name))
             
-            conn.commit()
-            flash('Data Excel baru berhasil diupload dan diaktifkan di database!', 'success')
+                conn.commit()
+
+                subprocess.run(["python","train_model.py"])
+
+                global model
+                model = joblib.load("model_svm_skripsi.pkl")
+
+                flash(
+                    "Data berhasil diupload dan model berhasil diperbarui!",
+                    "success"
+                )
 
     cursor.execute("SELECT * FROM data_mahasiswa ORDER BY id DESC")
     data_semua = cursor.fetchall()

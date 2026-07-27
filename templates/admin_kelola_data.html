@@ -9,7 +9,7 @@
         <p class="text-xs text-gray-400 mb-4">Mengunggah file kuesioner baru otomatis akan menonaktifkan seluruh data lama pada tampilan pengguna umum publik.</p>
         
         <form method="POST" action="/admin/kelola-data" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-center gap-4">
-            <input type="file" name="file_excel" accept=".xlsx, .xls" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-gray-800 file:text-gray-200 hover:file:bg-gray-700 cursor-pointer border border-gray-800 p-2 rounded bg-gray-950" required>
+            <input type="file" name="file_kampus" type="file" name="file_kuesioner" accept=".xlsx, .xls" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-gray-800 file:text-gray-200 hover:file:bg-gray-700 cursor-pointer border border-gray-800 p-2 rounded bg-gray-950" required>
             <button type="submit" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold px-6 py-2.5 rounded shadow-lg transition whitespace-nowrap">
                 <i class="fas fa-sync-alt mr-1"></i> Jalankan Sinkronisasi
             </button>
