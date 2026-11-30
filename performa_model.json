@@ -1,1 +1,62 @@
-{"total_mahasiswa": 448, "akurasi": 82.22, "terlambat": 204, "confusion_matrix": [[41, 15], [1, 33]]}
+{
+  "total_mahasiswa": 548,
+  "akurasi": 80.91,
+  "terlambat": 219,
+  "confusion_matrix": [
+    [
+      39,
+      20
+    ],
+    [
+      1,
+      50
+    ]
+  ],
+  "C": 8.735691551925328,
+  "gamma": 0.008891355517465819,
+  "kernel": "rbf",
+  "scaled": true,
+  "fitness_cv": 0.796891327063741,
+  "evaluasi": [
+    {
+      "Model": "SVM",
+      "Accuracy": 0.6909090909090909,
+      "Precision": 0.6,
+      "Recall": 1.0,
+      "F1": 0.75,
+      "TN": 25,
+      "FP": 34,
+      "FN": 0,
+      "TP": 51
+    },
+    {
+      "Model": "SVM-PSO",
+      "Accuracy": 0.8090909090909091,
+      "Precision": 0.7142857142857143,
+      "Recall": 0.9803921568627451,
+      "F1": 0.8264462809917356,
+      "TN": 39,
+      "FP": 20,
+      "FN": 1,
+      "TP": 50
+    }
+  ],
+  "fitur": [
+    "IPK terakhir Anda",
+    "Apakah anda aktif Organisasi?",
+    "Apakah anda penerima beasiswa?",
+    "Sudah menyelesaikan KP dan KKN Sebelum Semester 8?",
+    "Kuliah sambil kerja/magang?",
+    "Apakah Pernah cuti kuliah?",
+    "Apakah kesulitan saat mencari topik/judul?",
+    "Apakah kesulitan saat mencari referensi skripsi?",
+    "Apakah kesulitan saat menghubungi/menemui  \ndosen pembimbing?",
+    "Apakah kesulitan mendapatkan data?",
+    "Apakah kesulitan membuat program?",
+    "Apakah ada rasa malas saat  Mengerjakan skripsi?",
+    "Apakah kecanduan game online?",
+    "Apakah aktif belajar?",
+    "Apakah aktif di kelas?",
+    "Apakah sering menongkrong?"
+  ]
+}

@@ -1,71 +1,324 @@
+
 {% extends 'base_admin.html' %}
 
 {% block title %}Dashboard Admin - EWS AI{% endblock %}
 
 {% block content %}
+
+{% set cm = performa.confusion_matrix %}
+{% set hasil = performa.evaluasi[-1] %}
+
 <div class="space-y-8">
+
+    <!-- HEADER DASHBOARD -->
     <div class="bg-gray-900 border border-gray-800 rounded-xl p-8 shadow-2xl flex flex-col md:flex-row items-center justify-between">
         <div class="mb-4 md:mb-0">
-            <h1 class="text-3xl font-extrabold text-white tracking-tight mb-1">Pusat Kendali Model SVM + PSO</h1>
-            <p class="text-gray-400 text-sm">Hasil pengujian berkala terhadap Batch data akademik terbaru mahasiswa TI Unimal.</p>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight mb-1">
+                Pusat Kendali Model SVM + PSO
+            </h1>
+            <p class="text-gray-400 text-sm">
+                Hasil pengujian model klasifikasi kelulusan mahasiswa Teknik Informatika Unimal.
+            </p>
         </div>
+
         <div class="bg-gray-800 border border-gray-700 text-amber-400 px-4 py-2 rounded-lg font-mono text-xs shadow-inner">
-            <i class="fas fa-lock mr-2"></i> Sesi Enkripsi Terjaga
+            <i class="fas fa-lock mr-2"></i> Sesi Admin Aktif
         </div>
     </div>
 
+    <!-- RINGKASAN DATASET -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- TOTAL DATASET -->
         <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl shadow-xl hover:border-gray-700 transition">
             <div class="flex items-center justify-between mb-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Total Data Latih Terkini</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">
+                    Total Dataset Mahasiswa
+                </span>
                 <i class="fas fa-users text-2xl text-amber-500"></i>
             </div>
-            <h3 class="text-4xl font-black text-white">448 <span class="text-sm font-normal text-gray-500">Mhs</span></h3>
-            <p class="text-xs text-green-400 mt-2"><i class="fas fa-check-circle"></i> Menggunakan berkas unggahan terbaru</p>
+
+            <h3 class="text-4xl font-black text-white">
+                {{ performa.total_mahasiswa }}
+                <span class="text-sm font-normal text-gray-500">Mhs</span>
+            </h3>
+
+            <p class="text-xs text-green-400 mt-2">
+                <i class="fas fa-check-circle"></i>
+                Dataset hasil pencocokan NIM
+            </p>
         </div>
 
+        <!-- AKURASI -->
         <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl shadow-xl hover:border-gray-700 transition">
             <div class="flex items-center justify-between mb-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Akurasi Validasi Optimal</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">
+                    Akurasi Pengujian SVM-PSO
+                </span>
                 <i class="fas fa-microchip text-2xl text-emerald-500"></i>
             </div>
-            <h3 class="text-4xl font-black text-white">{{ performa.akurasi }}.33 <span class="text-sm font-normal text-gray-500">%</span></h3>
-            <p class="text-xs text-gray-400 mt-2"><i class="fas fa-magic"></i> Kombinasi Hyperparameter PSO Aktif</p>
+
+            <h3 class="text-4xl font-black text-white">
+                {{ "%.2f"|format(performa.akurasi) }}
+                <span class="text-sm font-normal text-gray-500">%</span>
+            </h3>
+
+            <p class="text-xs text-gray-400 mt-2">
+                <i class="fas fa-magic"></i>
+                Hyperparameter hasil optimasi PSO
+            </p>
         </div>
 
+        <!-- PREDIKSI TERLAMBAT -->
         <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl shadow-xl hover:border-gray-700 transition">
             <div class="flex items-center justify-between mb-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Prediksi Kasus Terlambat</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">
+                    Prediksi Kasus Terlambat
+                </span>
                 <i class="fas fa-exclamation-circle text-2xl text-red-500"></i>
             </div>
-            <h3 class="text-4xl font-black text-white">{{ performa.terlambat }} <span class="text-sm font-normal text-gray-500">Mhs</span></h3>
-            <p class="text-xs text-amber-400 mt-2"><i class="fas fa-bullhorn"></i> Memerlukan evaluasi dosen wali</p>
+
+            <h3 class="text-4xl font-black text-white">
+                {{ performa.terlambat }}
+                <span class="text-sm font-normal text-gray-500">Mhs</span>
+            </h3>
+
+            <p class="text-xs text-amber-400 mt-2">
+                <i class="fas fa-bullhorn"></i>
+                Prediksi pada seluruh dataset
+            </p>
         </div>
+
     </div>
 
-    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-xl">
-        <h3 class="text-lg font-bold text-white mb-6 border-b border-gray-800 pb-3">
-            <i class="fas fa-th-large text-amber-500 mr-2"></i> Pemetaan Matriks Kekeliruan (Confusion Matrix)
-        </h3>
-        
-        <div class="max-w-md mx-auto grid grid-cols-2 gap-4 text-center font-mono">
-            <div class="bg-gray-950 p-6 rounded-lg border border-emerald-900/50">
-                <div class="text-2xl font-black text-emerald-400">{{ performa.confusion_matrix[1][1] }}</div>
-                <div class="text-gray-500 text-xs uppercase mt-1">True Positive (TP)</div>
-            </div>
-            <div class="bg-gray-950 p-6 rounded-lg border border-red-900/50">
-                <div class="text-2xl font-black text-red-400">{{ performa.confusion_matrix[0][1] }}</div>
-                <div class="text-gray-500 text-xs uppercase mt-1">False Positive (FP)</div>
-            </div>
-            <div class="bg-gray-950 p-6 rounded-lg border border-red-900/50">
-                <div class="text-2xl font-black text-red-400">{{ performa.confusion_matrix[1][0] }}</div>
-                <div class="text-gray-500 text-xs uppercase mt-1">False Negative (FN)</div>
-            </div>
-            <div class="bg-gray-950 p-6 rounded-lg border border-emerald-900/50">
-                <div class="text-2xl font-black text-emerald-400">{{ performa.confusion_matrix[0][0] }}</div>
-                <div class="text-gray-500 text-xs uppercase mt-1">True Negative (TN)</div>
-            </div>
+    <!-- PEMBAGIAN DATA -->
+    {% set total_uji = cm[0][0] + cm[0][1] + cm[1][0] + cm[1][1] %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl shadow-xl">
+            <p class="text-gray-400 text-xs uppercase font-bold">
+                Jumlah Data Latih
+            </p>
+
+            <h3 class="text-3xl font-black text-white mt-3">
+                {{ performa.total_mahasiswa - total_uji }}
+                <span class="text-sm text-gray-500">Mhs</span>
+            </h3>
+
+            <p class="text-xs text-gray-500 mt-2">
+                Pembagian data latih 80%
+            </p>
         </div>
+
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl shadow-xl">
+            <p class="text-gray-400 text-xs uppercase font-bold">
+                Jumlah Data Uji
+            </p>
+
+            <h3 class="text-3xl font-black text-white mt-3">
+                {{ total_uji }}
+                <span class="text-sm text-gray-500">Mhs</span>
+            </h3>
+
+            <p class="text-xs text-gray-500 mt-2">
+                Pembagian data uji 20%
+            </p>
+        </div>
+
     </div>
+
+    <!-- METRIK EVALUASI -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl shadow-xl">
+            <p class="text-gray-400 text-xs uppercase font-bold">
+                Precision
+            </p>
+            <h3 class="text-3xl font-black text-blue-400 mt-3">
+                {{ "%.2f"|format(hasil.Precision * 100) }}%
+            </h3>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl shadow-xl">
+            <p class="text-gray-400 text-xs uppercase font-bold">
+                Recall
+            </p>
+            <h3 class="text-3xl font-black text-emerald-400 mt-3">
+                {{ "%.2f"|format(hasil.Recall * 100) }}%
+            </h3>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl shadow-xl">
+            <p class="text-gray-400 text-xs uppercase font-bold">
+                F1-Score
+            </p>
+            <h3 class="text-3xl font-black text-purple-400 mt-3">
+                {{ "%.2f"|format(hasil.F1 * 100) }}%
+            </h3>
+        </div>
+
+    </div>
+
+    <!-- CONFUSION MATRIX -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-xl">
+
+        <h3 class="text-lg font-bold text-white mb-6 border-b border-gray-800 pb-3">
+            <i class="fas fa-th-large text-amber-500 mr-2"></i>
+            Confusion Matrix
+        </h3>
+
+        <div class="max-w-md mx-auto grid grid-cols-2 gap-4 text-center font-mono">
+
+            <!-- TRUE NEGATIVE -->
+            <div class="bg-gray-950 p-6 rounded-lg border border-emerald-900/50">
+                <div class="text-2xl font-black text-emerald-400">
+                    {{ cm[0][0] }}
+                </div>
+                <div class="text-gray-500 text-xs uppercase mt-1">
+                    True Negative (TN)
+                </div>
+            </div>
+
+            <!-- FALSE POSITIVE -->
+            <div class="bg-gray-950 p-6 rounded-lg border border-red-900/50">
+                <div class="text-2xl font-black text-red-400">
+                    {{ cm[0][1] }}
+                </div>
+                <div class="text-gray-500 text-xs uppercase mt-1">
+                    False Positive (FP)
+                </div>
+            </div>
+
+            <!-- FALSE NEGATIVE -->
+            <div class="bg-gray-950 p-6 rounded-lg border border-red-900/50">
+                <div class="text-2xl font-black text-red-400">
+                    {{ cm[1][0] }}
+                </div>
+                <div class="text-gray-500 text-xs uppercase mt-1">
+                    False Negative (FN)
+                </div>
+            </div>
+
+            <!-- TRUE POSITIVE -->
+            <div class="bg-gray-950 p-6 rounded-lg border border-emerald-900/50">
+                <div class="text-2xl font-black text-emerald-400">
+                    {{ cm[1][1] }}
+                </div>
+                <div class="text-gray-500 text-xs uppercase mt-1">
+                    True Positive (TP)
+                </div>
+            </div>
+
+        </div>
+
+        <p class="text-center text-xs text-gray-400 mt-6">
+            Kelas 0: Tidak Tepat Waktu |
+            Kelas 1: Tepat Waktu
+        </p>
+
+    </div>
+
+    <!-- PARAMETER TERBAIK PSO -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-xl">
+
+        <h3 class="text-lg font-bold text-white mb-6 border-b border-gray-800 pb-3">
+            <i class="fas fa-cogs text-amber-500 mr-2"></i>
+            Hasil Optimasi Parameter PSO
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+            <div class="bg-gray-950 p-5 rounded-lg border border-gray-800">
+                <p class="text-gray-400 text-xs uppercase">Kernel Terbaik</p>
+                <h3 class="text-xl text-amber-400 font-bold mt-2">
+                    {{ performa.kernel|upper }}
+                </h3>
+            </div>
+
+            <div class="bg-gray-950 p-5 rounded-lg border border-gray-800">
+                <p class="text-gray-400 text-xs uppercase">Nilai C Terbaik</p>
+                <h3 class="text-xl text-white font-bold mt-2">
+                    {{ "%.6f"|format(performa.C) }}
+                </h3>
+            </div>
+
+            <div class="bg-gray-950 p-5 rounded-lg border border-gray-800">
+                <p class="text-gray-400 text-xs uppercase">Gamma Terbaik</p>
+                <h3 class="text-xl text-white font-bold mt-2">
+                    {% if performa.gamma is not none %}
+                        {{ "%.6f"|format(performa.gamma) }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </h3>
+            </div>
+
+            <div class="bg-gray-950 p-5 rounded-lg border border-gray-800">
+                <p class="text-gray-400 text-xs uppercase">Fitness CV</p>
+                <h3 class="text-xl text-emerald-400 font-bold mt-2">
+                    {{ "%.2f"|format(performa.fitness_cv * 100) }}%
+                </h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PERBANDINGAN MODEL -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-xl">
+
+        <h3 class="text-lg font-bold text-white mb-6 border-b border-gray-800 pb-3">
+            <i class="fas fa-chart-bar text-amber-500 mr-2"></i>
+            Perbandingan Hasil Pengujian Model
+        </h3>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-300">
+
+                <thead class="bg-gray-950 text-gray-400 uppercase text-xs">
+                    <tr>
+                        <th class="p-4">Model</th>
+                        <th class="p-4">Accuracy</th>
+                        <th class="p-4">Precision</th>
+                        <th class="p-4">Recall</th>
+                        <th class="p-4">F1-Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in performa.evaluasi %}
+                    <tr class="border-b border-gray-800 hover:bg-gray-800">
+                        <td class="p-4 font-bold text-white">
+                            {{ item.Model }}
+                        </td>
+                        <td class="p-4">
+                            {{ "%.2f"|format(item.Accuracy * 100) }}%
+                        </td>
+                        <td class="p-4">
+                            {{ "%.2f"|format(item.Precision * 100) }}%
+                        </td>
+                        <td class="p-4">
+                            {{ "%.2f"|format(item.Recall * 100) }}%
+                        </td>
+                        <td class="p-4">
+                            {{ "%.2f"|format(item.F1 * 100) }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <p class="text-xs text-gray-400 mt-4">
+            Perbedaan hasil model dapat dipengaruhi oleh kernel,
+            normalisasi, dan optimasi hyperparameter.
+            Dataset penelitian mencakup data sintetis.
+        </p>
+
+    </div>
+
 </div>
+
 {% endblock %}

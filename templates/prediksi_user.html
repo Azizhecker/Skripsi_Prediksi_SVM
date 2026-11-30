@@ -22,33 +22,36 @@
                 <!-- Parameter IPK -->
                 <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm transition hover:border-indigo-300">
                     <label class="block text-slate-700 font-bold text-xs uppercase mb-2">Indeks Prestasi Kumulatif (IPK)</label>
-                    <input type="number" step="0.01" name="ipk" placeholder="Contoh: 3.65" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-mono text-sm bg-white" required>
+                    <input type="number" step="0.01" min="0" max="4" name="ipk" placeholder="Contoh: 3.65" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-mono text-sm bg-white" required>
                 </div>
 
                 <!-- Parameter Kerja -->
                 <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm transition hover:border-indigo-300">
                     <label class="block text-slate-700 font-bold text-xs uppercase mb-2">Sambil Kerja / Magang?</label>
-                    <select name="kerja" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                    <select required name="kerja" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="" disabled selected>Pilih jawaban</option>
                         <option value="1">Ya (Bekerja)</option>
-                        <option value="0" selected>Tidak (Fokus Kuliah)</option>
+                        <option value="0">Tidak (Fokus Kuliah)</option>
                     </select>
                 </div>
 
                 <!-- Parameter Organisasi -->
                 <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm transition hover:border-indigo-300">
                     <label class="block text-slate-700 font-bold text-xs uppercase mb-2">Aktif Organisasi?</label>
-                    <select name="organisasi" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                    <select required name="organisasi" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="" disabled selected>Pilih jawaban</option>
                         <option value="1">Ya</option>
-                        <option value="0" selected>Tidak</option>
+                        <option value="0">Tidak</option>
                     </select>
                 </div>
 
                 <!-- Parameter Beasiswa -->
                 <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm transition hover:border-indigo-300">
                     <label class="block text-slate-700 font-bold text-xs uppercase mb-2">Penerima Beasiswa?</label>
-                    <select name="beasiswa" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                    <select required name="beasiswa" class="w-full p-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="" disabled selected>Pilih jawaban</option>
                         <option value="1">Ya</option>
-                        <option value="0" selected>Tidak</option>
+                        <option value="0">Tidak</option>
                     </select>
                 </div>
 
@@ -59,25 +62,28 @@
                 <!-- Kuesioner Psikologis: Malas -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100 shadow-sm transition hover:border-indigo-300">
                     <label class="block text-indigo-950 font-bold text-xs uppercase mb-2">Rasa Malas Mengerjakan Skripsi?</label>
-                    <select name="rasa_malas" class="w-full p-2.5 border border-indigo-200 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                    <select required name="rasa_malas" class="w-full p-2.5 border border-indigo-200 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="" disabled selected>Pilih jawaban</option>
                         <option value="1">Ya</option>
-                        <option value="0" selected>Tidak</option>
+                        <option value="0">Tidak</option>
                     </select>
                 </div>
 
                 <!-- Kuesioner Psikologis: Topik -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100 shadow-sm transition hover:border-indigo-300">
                     <label class="block text-indigo-950 font-bold text-xs uppercase mb-2">Kesulitan Mencari Judul?</label>
-                    <select name="kesulitan_topik" class="w-full p-2.5 border border-indigo-200 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                    <select required name="kesulitan_topik" class="w-full p-2.5 border border-indigo-200 rounded-md focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm bg-white">
+                        <option value="" disabled selected>Pilih jawaban</option>
                         <option value="1">Ya</option>
-                        <option value="0" selected>Tidak</option>
+                        <option value="0">Tidak</option>
                     </select>
                 </div>
 
                 <!-- KP KKN -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
-                <label class="block text-xs font-bold mb-2">Sudah Menyelesaikan KP/KKN?</label>
-                <select name="kp_kkn" class="w-full p-2 border rounded">
+                <label class="block text-xs font-bold mb-2">Sudah Menyelesaikan KP dan KKN Sebelum Semester 8?</label>
+                <select required name="kp_kkn" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -86,7 +92,8 @@
                 <!-- CUTI -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Pernah Cuti Kuliah?</label>
-                <select name="cuti" class="w-full p-2 border rounded">
+                <select required name="cuti" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -95,7 +102,8 @@
                 <!-- REFERENSI -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Kesulitan Mencari Referensi?</label>
-                <select name="referensi" class="w-full p-2 border rounded">
+                <select required name="referensi" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -104,7 +112,8 @@
                 <!-- DOSEN -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Kesulitan Menghubungi Dosen?</label>
-                <select name="dosen" class="w-full p-2 border rounded">
+                <select required name="dosen" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -113,7 +122,8 @@
                 <!-- DATA -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Kesulitan Mendapatkan Data?</label>
-                <select name="data" class="w-full p-2 border rounded">
+                <select required name="data" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -122,7 +132,8 @@
                 <!-- PROGRAM -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Kesulitan Membuat Program?</label>
-                <select name="program" class="w-full p-2 border rounded">
+                <select required name="program" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -131,7 +142,8 @@
                 <!-- GAME -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Kecanduan Game Online?</label>
-                <select name="game" class="w-full p-2 border rounded">
+                <select required name="game" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -140,7 +152,8 @@
                 <!-- AKTIF BELAJAR -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Aktif Belajar?</label>
-                <select name="aktif_belajar" class="w-full p-2 border rounded">
+                <select required name="aktif_belajar" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -149,7 +162,8 @@
                 <!-- KELAS -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Aktif di Kelas?</label>
-                <select name="kelas" class="w-full p-2 border rounded">
+                <select required name="kelas" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -158,7 +172,8 @@
                 <!-- NONGKRONG -->
                 <div class="bg-indigo-50/70 p-4 rounded-lg border border-indigo-100">
                 <label class="block text-xs font-bold mb-2">Sering Nongkrong?</label>
-                <select name="nongkrong" class="w-full p-2 border rounded">
+                <select required name="nongkrong" class="w-full p-2 border rounded">
+                <option value="" disabled selected>Pilih jawaban</option>
                 <option value="1">Ya</option>
                 <option value="0">Tidak</option>
                 </select>
@@ -198,7 +213,7 @@
                 
                 {% if hasil == 'Tepat Waktu' %}
                     <div class="text-indigo-900 space-y-3 text-sm leading-relaxed text-justify">
-                        <p>Mahasiswa ini memiliki probabilitas yang sangat baik untuk menyelesaikan studi tepat waktu (&le; 4 Tahun).</p>
+                        <p>Model mengklasifikasikan input sebagai tepat waktu. Hasil ini bukan kepastian atau probabilitas kelulusan.</p>
                         <ul class="list-disc list-inside mt-2 space-y-2 ml-1 text-xs">
                             <li><strong>Pertahankan Fokus:</strong> Tetap konsisten dengan target pengerjaan skripsi.</li>
                             <li><strong>Manajemen Waktu:</strong> Seimbangkan kegiatan ekstrakurikuler.</li>
@@ -207,7 +222,7 @@
                     </div>
                 {% else %}
                     <div class="text-indigo-900 space-y-3 text-sm leading-relaxed text-justify">
-                        <p><strong class="text-rose-600 uppercase tracking-wide text-[10px] bg-rose-100 px-2 py-1 rounded mr-1">Peringatan Dini</strong> Risiko keterlambatan kelulusan (&gt; 4 Tahun) terdeteksi. Disarankan tindakan preventif:</p>
+                        <p><strong class="text-rose-600 uppercase tracking-wide text-[10px] bg-rose-100 px-2 py-1 rounded mr-1">Peringatan Dini</strong> Model mengklasifikasikan input sebagai tidak tepat waktu. Hasil simulasi perlu diverifikasi secara akademik. Disarankan tindakan preventif:</p>
                         <ul class="list-disc list-inside mt-2 space-y-2 ml-1 text-xs">
                             <li><strong>Panggilan Konsultasi:</strong> PA disarankan memanggil mahasiswa yang bersangkutan.</li>
                             <li><strong>Evaluasi Prioritas:</strong> Kurangi intensitas kegiatan non-akademik.</li>

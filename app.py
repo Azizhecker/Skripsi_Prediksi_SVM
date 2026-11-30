@@ -5,6 +5,12 @@ import joblib
 import os
 import json
 import subprocess
+from pathlib import Path
+import sys
+import shutil
+import tempfile
+from threading import Lock
+from flask import abort
 
 app = Flask(__name__)
 app.secret_key = 'skripsi_rahasia_banget'
@@ -18,27 +24,26 @@ DB_NAME = 'db_skripsi_svm'
 def get_db_connection():
     return pymysql.connect(host=DB_HOST, user=DB_USER, password=DB_PASSWORD, database=DB_NAME, cursorclass=pymysql.cursors.DictCursor)
 
-# Memuat Model AI & Metrik Hasil Training secara Dinamis
+# Model dan metrik hasil training
+BASE_DIR = Path(__file__).resolve().parent
+HASIL_DIR = BASE_DIR / "hasil_revisi"
+MODEL_PATH = HASIL_DIR / "model_svm_skripsi.pkl"
+PERFORMA_PATH = HASIL_DIR / "performa_model.json"
+app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024
+training_lock = Lock()
 try:
-    model = joblib.load('model_svm_skripsi.pkl')
-except:
+    model = joblib.load(MODEL_PATH)
+except Exception as e:
+    app.logger.error("Gagal memuat model: %s", e)
     model = None
 
 def muat_performa_ai():
-    try:
-        with open('performa_model.json', 'r') as f:
-            return json.load(f)
-    except:
-        # Nilai default skripsi sesuai data latihan terakhirmu jika file json belum terbentuk
-        return {
-            "total_mahasiswa": 448,
-            "akurasi": 63.33,
-            "terlambat": 211,
-            "confusion_matrix": [
-            [38, 12],
-            [21, 19]
-        ]
-        }
+    with training_lock:
+        try:
+            with open(PERFORMA_PATH, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            abort(503, description="Hasil training belum tersedia atau tidak valid.")
 
 # ==========================================
 # ROUTE USER (Tampilan Korporat / Biru Terang)
@@ -115,7 +120,8 @@ def prediksi_user():
             nongkrong
         ]]
 
-        prediksi = model.predict(input_data)
+        with training_lock:
+            prediksi = model.predict(input_data)
 
         if prediksi[0] == 1:
             hasil_prediksi = "Tepat Waktu"
@@ -192,39 +198,90 @@ def admin_dashboard():
 @app.route('/admin/kelola-data', methods=['GET', 'POST'])
 @login_required
 def admin_kelola_data():
-    conn = get_db_connection()
-    cursor = conn.cursor()
+    global model
+    if request.method == 'POST':
+        kampus = request.files.get('file_kampus')
+        kuesioner = request.files.get('file_kuesioner')
+        if not all(f and f.filename.lower().endswith('.xlsx') for f in (kampus, kuesioner)):
+            flash('Pilih dua file Excel .xlsx.', 'danger')
+            return redirect(url_for('admin_kelola_data'))
+        if not training_lock.acquire(blocking=False):
+            flash('Training sedang berjalan.', 'danger')
+            return redirect(url_for('admin_kelola_data'))
+        conn = None
+        try:
+            with tempfile.TemporaryDirectory(dir=BASE_DIR) as tmp:
+                tmp = Path(tmp)
+                kp, qs = tmp/'data_kampus.xlsx', tmp/'Kuesioner_Final_600_Terbaharu.xlsx'
+                kampus.save(kp)
+                kuesioner.save(qs)
+                output = tmp/'output'
+                print("\n===== TRAINING ADMIN DIMULAI =====", flush=True)
 
-    if request.method == 'POST' and 'file_excel' in request.files:
-        file_kampus = request.files['file_kampus']
-        file_kuesioner = request.files['file_kuesioner']
-        if file_kampus.filename != '' and file_kuesioner.filename != '':
-            cursor.execute("UPDATE data_mahasiswa SET is_active = 0")
-            df_kampus = pd.read_excel(file_kampus)
-            df_kuesioner = pd.read_excel(file_kuesioner)
-            batch_name = "Batch_" + os.urandom(4).hex()
-            
-            for index, row in df_kampus.iterrows():
-                cursor.execute("""
-                    INSERT INTO data_mahasiswa (nim, nama, ipk, status_kelulusan, is_active, batch_upload)
-                    VALUES (%s, %s, %s, %s, 1, %s)
-                """, (str(row.get('NIM', '')).split('.')[0], row.get('Nama', ''), row.get('IPK terakhir Anda', 0), row.get('Apakah lulus tepat waktu atau tidak?', ''), batch_name))
-            
-                conn.commit()
-
-                subprocess.run(["python","train_model.py"])
-
-                global model
-                model = joblib.load("model_svm_skripsi.pkl")
-
-                flash(
-                    "Data berhasil diupload dan model berhasil diperbarui!",
-                    "success"
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-u",
+                        str(BASE_DIR / "train_model.py"),
+                        "--kampus", str(kp),
+                        "--kuesioner", str(qs),
+                        "--output", str(output)
+                    ],
+                    cwd=BASE_DIR,
+                    check=True,
+                    timeout=1800
                 )
 
-    cursor.execute("SELECT * FROM data_mahasiswa ORDER BY id DESC")
-    data_semua = cursor.fetchall()
-    conn.close()
+                print("\n===== TRAINING ADMIN SELESAI =====", flush=True)
+                new_model = joblib.load(output/'model_svm_skripsi.pkl')
+                metrics = json.loads((output/'performa_model.json').read_text())
+                data = pd.read_csv(output/'dataset_aktif.csv', dtype={'nim': str})
+                if len(data) != metrics['total_mahasiswa']:
+                    raise ValueError('Jumlah dataset dan metrik tidak cocok.')
+                batch = 'Batch_' + os.urandom(8).hex()
+                conn = get_db_connection()
+                with conn.cursor() as cursor:
+                    cursor.execute('UPDATE data_mahasiswa SET is_active = 0')
+                    cursor.executemany("""INSERT INTO data_mahasiswa
+                        (nim,nama,ipk,status_kelulusan,is_active,batch_upload)
+                        VALUES (%s,%s,%s,%s,1,%s)""", [
+                        (r.nim, str(r.nama), float(r.ipk), r.status_kelulusan, batch)
+                        for r in data.itertuples(index=False)])
+                # Simpan input dan output bersama; cadangkan hasil lama sebelum aktivasi.
+                shutil.copy2(kp, output/'data_kampus.xlsx')
+                shutil.copy2(qs, output/'Kuesioner_Final_600_Terbaharu.xlsx')
+                backup = tmp/'backup'
+                had_old = HASIL_DIR.exists()
+                if had_old:
+                    HASIL_DIR.rename(backup)
+                try:
+                    output.rename(HASIL_DIR)
+                    conn.commit()
+                except Exception:
+                    if HASIL_DIR.exists():
+                        shutil.rmtree(HASIL_DIR)
+                    if had_old:
+                        backup.rename(HASIL_DIR)
+                    raise
+                model = new_model
+                flash(f"Training berhasil: {len(data)} mahasiswa, akurasi {metrics['akurasi']:.2f}%.", 'success')
+        except Exception:
+            if conn is not None:
+                conn.rollback()
+            app.logger.exception('Upload atau training gagal')
+            flash('Upload/training gagal. Periksa terminal dan format dataset.', 'danger')
+        finally:
+            if conn is not None:
+                conn.close()
+            training_lock.release()
+        return redirect(url_for('admin_kelola_data'))
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute('SELECT * FROM data_mahasiswa ORDER BY id DESC')
+            data_semua = cursor.fetchall()
+    finally:
+        conn.close()
     return render_template('admin_kelola_data.html', data=data_semua)
 
 @app.route('/admin/edit-konten', methods=['GET', 'POST'])
@@ -248,4 +305,8 @@ def admin_edit_konten():
     return render_template('admin_edit_konten.html', konten=konten_dict)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(
+        debug=True,
+        use_reloader=False,
+        threaded=True
+    )

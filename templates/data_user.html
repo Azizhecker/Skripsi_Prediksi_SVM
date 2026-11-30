@@ -6,8 +6,9 @@
 <div class="space-y-6">
     <div class="bg-white rounded-xl p-8 shadow-sm border-t-4 border-indigo-600">
         <h2 class="text-2xl font-bold text-gray-800 mb-2"><i class="fas fa-database text-indigo-600 mr-2"></i> Data Mahasiswa Terkini</h2>
-        <p class="text-gray-600 text-sm mb-6">Berikut adalah daftar dataset mahasiswa Teknik Informatika yang digunakan sebagai basis pengetahuan kecerdasan buatan (hanya menampilkan entri yang berstatus aktif/terbaru).</p>
+        <p class="text-gray-600 text-sm mb-6">Dataset aktif mahasiswa Teknik Informatika. Label berasal dari dataset penelitian, termasuk data simulasi.</p>
         
+        <p class="mb-4 text-sm font-semibold">Total data aktif: {{ data|length }} mahasiswa</p>
         <div class="overflow-x-auto bg-gray-50 rounded-lg border border-gray-200">
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-indigo-100 text-indigo-900">
@@ -16,7 +17,7 @@
                         <th class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">NIM</th>
                         <th class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Nama Mahasiswa</th>
                         <th class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">IPK</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Status Kelulusan Asli</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Label Kelulusan Dataset</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200 text-sm">
@@ -27,10 +28,12 @@
                         <td class="px-6 py-4 whitespace-nowrap uppercase">{{ row.nama }}</td>
                         <td class="px-6 py-4 whitespace-nowrap font-mono text-indigo-600 font-bold">{{ row.ipk }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            {% if row.status_kelulusan == 'Ya' %}
+                            {% if row.status_kelulusan|string|trim|lower in ['ya', '1', 'tepat waktu'] %}
                                 <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Tepat Waktu</span>
-                            {% else %}
+                            {% elif row.status_kelulusan|string|trim|lower in ['tidak', '0', 'tidak tepat waktu', 'terlambat'] %}
                                 <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Tidak Tepat Waktu</span>
+                            {% else %}
+                                <span class="text-gray-500">Tidak diketahui</span>
                             {% endif %}
                         </td>
                     </tr>

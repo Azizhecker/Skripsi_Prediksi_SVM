@@ -1,36 +1,499 @@
+
 {% extends 'base_user.html' %}
 
 {% block title %}Evaluasi Akurasi - EWS Kelulusan{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto space-y-6">
+
+{% set cm = performa.confusion_matrix %}
+{% set tn = cm[0][0] %}
+{% set fp = cm[0][1] %}
+{% set fn = cm[1][0] %}
+{% set tp = cm[1][1] %}
+{% set total_uji = tn + fp + fn + tp %}
+{% set hasil = performa.evaluasi[-1] %}
+
+<div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- HEADER -->
     <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-        <h2 class="text-xl font-bold text-slate-900 mb-2"><i class="fas fa-chart-bar text-indigo-600 mr-2"></i> Evaluasi Model (SVM + PSO)</h2>
-        <p class="text-slate-500 text-sm border-b border-slate-100 pb-4 mb-6">Berikut adalah transparansi hasil pengujian klasifikasi data uji berdasarkan kecocokan tebakan mesin AI dibandingkan dengan data asli riwayat akademik kampus.</p>
-        
-        <div class="max-w-md mx-auto grid grid-cols-2 gap-4 text-center font-mono mt-4">
-            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
-                <div class="text-2xl font-black text-indigo-600">{{ performa.confusion_matrix[0][0] }}</div>
-                <div class="text-[10px] text-slate-400 uppercase font-sans font-bold mt-1">True Positive (TP)</div>
+        <h2 class="text-xl font-bold text-slate-900 mb-2">
+            <i class="fas fa-chart-bar text-indigo-600 mr-2"></i>
+            Evaluasi Model (SVM + PSO)
+        </h2>
+
+        <p class="text-slate-500 text-sm leading-relaxed">
+            Halaman ini menampilkan hasil pengujian model klasifikasi
+            kelulusan mahasiswa Teknik Informatika Universitas
+            Malikussaleh menggunakan metode Support Vector Machine
+            dan Particle Swarm Optimization.
+        </p>
+    </div>
+
+    <!-- INFORMASI DATASET -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase">
+                    Total Dataset
+                </span>
+                <i class="fas fa-users text-indigo-500"></i>
             </div>
-            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
-                <div class="text-2xl font-black text-rose-600">{{ performa.confusion_matrix[0][1] }}</div>
-                <div class="text-[10px] text-slate-400 uppercase font-sans font-bold mt-1">False Positive (FP)</div>
+
+            <div class="text-3xl font-black text-slate-900">
+                {{ performa.total_mahasiswa }}
             </div>
-            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
-                <div class="text-2xl font-black text-rose-600">{{ performa.confusion_matrix[1][0] }}</div>
-                <div class="text-[10px] text-slate-400 uppercase font-sans font-bold mt-1">False Negative (FN)</div>
-            </div>
-            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
-                <div class="text-2xl font-black text-indigo-600">{{ performa.confusion_matrix[1][1] }}</div>
-                <div class="text-[10px] text-slate-400 uppercase font-sans font-bold mt-1">True Negative (TN)</div>
-            </div>
+
+            <p class="text-xs text-slate-400 mt-2">
+                Data hasil pencocokan NIM
+            </p>
         </div>
 
-        <div class="mt-8 bg-slate-50 rounded-lg p-5 border border-slate-200 text-xs text-justify leading-relaxed text-slate-600">
-            <h4 class="font-bold text-slate-900 mb-1.5"><i class="fas fa-info-circle text-indigo-500"></i> Catatan Pembahasan Ilmiah Bab 4</h4>
-            Nilai akurasi optimal sebesar <strong>{{ performa.akurasi }}%</strong> didapatkan setelah algoritma <i>Particle Swarm Optimization</i> (PSO) melakukan penelusuran parameter kombinasi C dan Gamma terbaik pada pemisahan ruang Kernel RBF <i>Support Vector Machine</i> (SVM) menggunakan total sampel latih aktif.
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase">
+                    Data Latih
+                </span>
+                <i class="fas fa-database text-indigo-500"></i>
+            </div>
+
+            <div class="text-3xl font-black text-slate-900">
+                {{ performa.total_mahasiswa - total_uji }}
+            </div>
+
+            <p class="text-xs text-slate-400 mt-2">
+                Pembagian data latih 80%
+            </p>
         </div>
+
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase">
+                    Data Uji
+                </span>
+                <i class="fas fa-vial text-indigo-500"></i>
+            </div>
+
+            <div class="text-3xl font-black text-slate-900">
+                {{ total_uji }}
+            </div>
+
+            <p class="text-xs text-slate-400 mt-2">
+                Pembagian data uji 20%
+            </p>
+        </div>
+
     </div>
+
+    <!-- METRIK EVALUASI -->
+    <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+
+        <h3 class="text-lg font-bold text-slate-900 mb-6">
+            <i class="fas fa-chart-line text-indigo-600 mr-2"></i>
+            Hasil Evaluasi Kinerja Model
+        </h3>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+            <div class="bg-indigo-50 p-5 rounded-xl border border-indigo-100 text-center">
+                <p class="text-xs font-bold text-indigo-500 uppercase">
+                    Accuracy
+                </p>
+
+                <div class="text-2xl font-black text-indigo-600 mt-3">
+                    {{ "%.2f"|format(hasil.Accuracy * 100) }}%
+                </div>
+
+                <p class="text-xs text-slate-500 mt-2">
+                    Ketepatan keseluruhan
+                </p>
+            </div>
+
+            <div class="bg-blue-50 p-5 rounded-xl border border-blue-100 text-center">
+                <p class="text-xs font-bold text-blue-500 uppercase">
+                    Precision
+                </p>
+
+                <div class="text-2xl font-black text-blue-600 mt-3">
+                    {{ "%.2f"|format(hasil.Precision * 100) }}%
+                </div>
+
+                <p class="text-xs text-slate-500 mt-2">
+                    Ketepatan prediksi positif
+                </p>
+            </div>
+
+            <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-100 text-center">
+                <p class="text-xs font-bold text-emerald-500 uppercase">
+                    Recall
+                </p>
+
+                <div class="text-2xl font-black text-emerald-600 mt-3">
+                    {{ "%.2f"|format(hasil.Recall * 100) }}%
+                </div>
+
+                <p class="text-xs text-slate-500 mt-2">
+                    Deteksi kelas positif
+                </p>
+            </div>
+
+            <div class="bg-purple-50 p-5 rounded-xl border border-purple-100 text-center">
+                <p class="text-xs font-bold text-purple-500 uppercase">
+                    F1-Score
+                </p>
+
+                <div class="text-2xl font-black text-purple-600 mt-3">
+                    {{ "%.2f"|format(hasil.F1 * 100) }}%
+                </div>
+
+                <p class="text-xs text-slate-500 mt-2">
+                    Keseimbangan precision dan recall
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CONFUSION MATRIX -->
+    <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+
+        <h3 class="text-lg font-bold text-slate-900 mb-2">
+            <i class="fas fa-th-large text-indigo-600 mr-2"></i>
+            Confusion Matrix
+        </h3>
+
+        <p class="text-slate-500 text-sm border-b border-slate-100 pb-4 mb-6">
+            Perbandingan antara kelas aktual dan hasil prediksi
+            model terhadap {{ total_uji }} data uji.
+        </p>
+
+        <div class="max-w-xl mx-auto">
+
+            <div class="text-center text-sm font-bold text-slate-600 mb-4">
+                Hasil Prediksi Model
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center items-center">
+
+                <div></div>
+
+                <div class="text-xs font-bold text-slate-500">
+                    Tidak Tepat Waktu
+                </div>
+
+                <div class="text-xs font-bold text-slate-500">
+                    Tepat Waktu
+                </div>
+
+                <!-- AKTUAL NEGATIF -->
+                <div class="text-xs font-bold text-slate-500">
+                    Aktual Tidak Tepat Waktu
+                </div>
+
+                <!-- TRUE NEGATIVE -->
+                <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-200">
+                    <div class="text-3xl font-black text-emerald-600">
+                        {{ tn }}
+                    </div>
+
+                    <div class="text-[10px] text-emerald-600 uppercase font-bold mt-2">
+                        True Negative (TN)
+                    </div>
+                </div>
+
+                <!-- FALSE POSITIVE -->
+                <div class="bg-rose-50 p-5 rounded-xl border border-rose-200">
+                    <div class="text-3xl font-black text-rose-600">
+                        {{ fp }}
+                    </div>
+
+                    <div class="text-[10px] text-rose-600 uppercase font-bold mt-2">
+                        False Positive (FP)
+                    </div>
+                </div>
+
+                <!-- AKTUAL POSITIF -->
+                <div class="text-xs font-bold text-slate-500">
+                    Aktual Tepat Waktu
+                </div>
+
+                <!-- FALSE NEGATIVE -->
+                <div class="bg-rose-50 p-5 rounded-xl border border-rose-200">
+                    <div class="text-3xl font-black text-rose-600">
+                        {{ fn }}
+                    </div>
+
+                    <div class="text-[10px] text-rose-600 uppercase font-bold mt-2">
+                        False Negative (FN)
+                    </div>
+                </div>
+
+                <!-- TRUE POSITIVE -->
+                <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-200">
+                    <div class="text-3xl font-black text-emerald-600">
+                        {{ tp }}
+                    </div>
+
+                    <div class="text-[10px] text-emerald-600 uppercase font-bold mt-2">
+                        True Positive (TP)
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mt-8">
+
+            <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-emerald-600">
+                    {{ tp + tn }}
+                </div>
+                <p class="text-xs text-emerald-600 mt-1">
+                    Prediksi Benar
+                </p>
+            </div>
+
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-4 text-center">
+                <div class="text-2xl font-bold text-rose-600">
+                    {{ fp + fn }}
+                </div>
+                <p class="text-xs text-rose-600 mt-1">
+                    Prediksi Salah
+                </p>
+            </div>
+
+        </div>
+
+        <p class="text-center text-xs text-slate-500 mt-5">
+            Kelas 0 = Tidak Tepat Waktu |
+            Kelas 1 = Tepat Waktu
+        </p>
+
+    </div>
+
+    <!-- PARAMETER PSO -->
+    <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+
+        <h3 class="text-lg font-bold text-slate-900 mb-6">
+            <i class="fas fa-cogs text-indigo-600 mr-2"></i>
+            Hasil Optimasi Parameter PSO
+        </h3>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <p class="text-xs text-slate-500 font-bold uppercase">
+                    Kernel Terbaik
+                </p>
+
+                <div class="text-xl font-black text-indigo-600 mt-3">
+                    {{ performa.kernel|upper }}
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <p class="text-xs text-slate-500 font-bold uppercase">
+                    Nilai C Terbaik
+                </p>
+
+                <div class="text-xl font-black text-slate-900 mt-3">
+                    {{ "%.6f"|format(performa.C) }}
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <p class="text-xs text-slate-500 font-bold uppercase">
+                    Gamma Terbaik
+                </p>
+
+                <div class="text-xl font-black text-slate-900 mt-3">
+                    {% if performa.gamma is not none %}
+                        {{ "%.6f"|format(performa.gamma) }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <p class="text-xs text-slate-500 font-bold uppercase">
+                    Fitness CV
+                </p>
+
+                <div class="text-xl font-black text-emerald-600 mt-3">
+                    {{ "%.2f"|format(performa.fitness_cv * 100) }}%
+                </div>
+            </div>
+
+        </div>
+
+        <p class="text-xs text-slate-500 mt-5">
+            Fitness merupakan rata-rata akurasi 5-fold cross-validation
+            pada data latih yang digunakan dalam pemilihan parameter.
+        </p>
+
+    </div>
+
+    <!-- PERBANDINGAN MODEL -->
+    <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+
+        <h3 class="text-lg font-bold text-slate-900 mb-6">
+            <i class="fas fa-balance-scale text-indigo-600 mr-2"></i>
+            Perbandingan Kinerja Model
+        </h3>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-sm text-left">
+
+                <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+                    <tr>
+                        <th class="p-4">Model</th>
+                        <th class="p-4">Accuracy</th>
+                        <th class="p-4">Precision</th>
+                        <th class="p-4">Recall</th>
+                        <th class="p-4">F1-Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in performa.evaluasi %}
+
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+
+                        <td class="p-4 font-bold text-indigo-600">
+                            {{ item.Model }}
+                        </td>
+
+                        <td class="p-4 text-slate-700">
+                            {{ "%.2f"|format(item.Accuracy * 100) }}%
+                        </td>
+
+                        <td class="p-4 text-slate-700">
+                            {{ "%.2f"|format(item.Precision * 100) }}%
+                        </td>
+
+                        <td class="p-4 text-slate-700">
+                            {{ "%.2f"|format(item.Recall * 100) }}%
+                        </td>
+
+                        <td class="p-4 text-slate-700">
+                            {{ "%.2f"|format(item.F1 * 100) }}%
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- VISUALISASI AKURASI -->
+        <div class="space-y-5 mt-8">
+
+            {% for item in performa.evaluasi %}
+
+            <div>
+
+                <div class="flex justify-between text-sm font-semibold mb-2">
+
+                    <span class="text-slate-700">
+                        {{ item.Model }}
+                    </span>
+
+                    <span class="text-indigo-600">
+                        {{ "%.2f"|format(item.Accuracy * 100) }}%
+                    </span>
+
+                </div>
+
+                <progress
+                    value="{{ item.Accuracy * 100 }}"
+                    max="100"
+                    class="w-full h-4 rounded-full overflow-hidden
+                    {% if item.Model == 'SVM-PSO' %}
+                        accent-indigo-600
+                    {% else %}
+                        accent-slate-400
+                    {% endif %}">
+                </progress>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="text-xs text-slate-500 mt-6">
+            Perbedaan kinerja model dapat dipengaruhi oleh kernel,
+            normalisasi, dan optimasi hyperparameter.
+        </p>
+
+    </div>
+
+    <!-- PEMBAHASAN HASIL -->
+    <div class="bg-indigo-50 rounded-xl p-6 border border-indigo-100">
+
+        <h4 class="font-bold text-slate-900 mb-3">
+            <i class="fas fa-info-circle text-indigo-600 mr-2"></i>
+            Pembahasan Hasil Pengujian
+        </h4>
+
+        <div class="text-sm text-slate-600 leading-relaxed space-y-3">
+
+            <p>
+                Berdasarkan hasil pengujian terhadap
+                <strong>{{ total_uji }} data uji</strong>,
+                model Support Vector Machine dengan optimasi
+                Particle Swarm Optimization memperoleh akurasi
+                sebesar
+                <strong>{{ "%.2f"|format(performa.akurasi) }}%</strong>.
+            </p>
+
+            <p>
+                Model menghasilkan
+                <strong>{{ tp + tn }} prediksi benar</strong>
+                dan
+                <strong>{{ fp + fn }} prediksi salah</strong>.
+                Konfigurasi terbaik yang diperoleh menggunakan
+                kernel
+                <strong>{{ performa.kernel|upper }}</strong>
+                dengan nilai C sebesar
+                <strong>{{ "%.6f"|format(performa.C) }}</strong>
+
+                {% if performa.gamma is not none %}
+                    dan gamma sebesar
+                    <strong>{{ "%.6f"|format(performa.gamma) }}</strong>
+                {% endif %}.
+            </p>
+
+            <p>
+                Evaluasi model menghasilkan precision sebesar
+                <strong>{{ "%.2f"|format(hasil.Precision * 100) }}%</strong>,
+                recall sebesar
+                <strong>{{ "%.2f"|format(hasil.Recall * 100) }}%</strong>,
+                dan F1-Score sebesar
+                <strong>{{ "%.2f"|format(hasil.F1 * 100) }}%</strong>.
+            </p>
+
+            <p class="text-xs text-slate-500 border-t border-indigo-200 pt-3">
+                Dataset penelitian mencakup data sintetis.
+                Hasil evaluasi merupakan hasil eksperimen dan
+                belum merupakan validasi independen pada data
+                mahasiswa nyata.
+            </p>
+
+        </div>
+
+    </div>
+
 </div>
+
 {% endblock %}
