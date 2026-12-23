@@ -70,6 +70,7 @@ def data_user():
 @app.route('/prediksi', methods=['GET', 'POST'])
 def prediksi_user():
     hasil_prediksi = None
+    ipk = None
 
     if request.method == 'POST':
 
@@ -80,7 +81,12 @@ def prediksi_user():
         # INPUT 16 VARIABEL
         # ===========================
 
-        ipk = float(request.form['ipk'])
+        try:
+            ipk = float(request.form['ipk'])
+        except (ValueError, KeyError):
+            return 'IPK tidak valid.', 400
+        if not 0 <= ipk <= 4:
+            return 'IPK harus berada antara 0 dan 4.', 400
         organisasi = int(request.form['organisasi'])
         beasiswa = int(request.form['beasiswa'])
         kp_kkn = int(request.form['kp_kkn'])
@@ -130,7 +136,8 @@ def prediksi_user():
 
     return render_template(
         "prediksi_user.html",
-        hasil=hasil_prediksi
+        hasil=hasil_prediksi,
+        ipk=ipk
     )
 
 @app.route('/evaluasi')
